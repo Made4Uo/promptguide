@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prompt Guide Settings</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="options-container">
+    <header>
+      <h1>Prompt Guide Settings</h1>
+    </header>
+
+    <section class="settings-section">
+      <h2>Provider Selection</h2>
+      <p class="help-text">Select your preferred AI provider. Chrome built-in APIs will be used when available.</p>
+      
+      <div id="capabilityStatus" class="capability-status"></div>
+
+      <div class="form-group">
+        <label for="providerSelect">Active Provider:</label>
+        <select id="providerSelect">
+          <option value="chrome-builtin">Chrome Built-in (Auto-detect)</option>
+          <option value="google">Google Generative AI</option>
+          <option value="anthropic">Anthropic Claude</option>
+          <option value="openai">OpenAI</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="settings-section">
+      <h2>API Keys</h2>
+      <p class="help-text">
+        API keys are stored securely in Chrome sync storage and never logged. 
+        Only enter keys if Chrome built-in APIs are unavailable.
+      </p>
+
+      <div class="form-group">
+        <label for="googleApiKey">Google API Key:</label>
+        <input type="password" id="googleApiKey" placeholder="Enter your Google Generative AI key">
+        <small>Get your key at <a href="https://makersuite.google.com/app/apikey" target="_blank">Google AI Studio</a></small>
+      </div>
+
+      <div class="form-group">
+        <label for="anthropicApiKey">Anthropic API Key:</label>
+        <input type="password" id="anthropicApiKey" placeholder="Enter your Claude API key">
+        <small>Get your key at <a href="https://console.anthropic.com/" target="_blank">Anthropic Console</a></small>
+      </div>
+
+      <div class="form-group">
+        <label for="openaiApiKey">OpenAI API Key:</label>
+        <input type="password" id="openaiApiKey" placeholder="Enter your OpenAI API key">
+        <small>Get your key at <a href="https://platform.openai.com/api-keys" target="_blank">OpenAI Platform</a></small>
+      </div>
+    </section>
+
+    <section class="settings-section">
+      <h2>Hallucination Detection</h2>
+      
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="detectHallucinations" checked>
+          Enable Hallucination Detection
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="selfConsistencyCheck">
+          Self-Consistency Check (Multiple generations)
+        </label>
+        <small>Generates response multiple times to check consistency. Uses more tokens.</small>
+      </div>
+
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="crossProviderCheck">
+          Cross-Provider Verification
+        </label>
+        <small>Verifies response with alternative provider. Requires multiple API keys.</small>
+      </div>
+
+      <div class="form-group">
+        <label for="nWay">Self-Consistency Attempts:</label>
+        <input type="number" id="nWay" min="2" max="5" value="3">
+        <small>Number of generations for consistency check (2-5)</small>
+      </div>
+    </section>
+
+    <section class="settings-section">
+      <h2>Prompt Enhancement</h2>
+      
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="enhanceClarity" checked>
+          Automatically Enhance Prompt Clarity
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="requireCitations">
+          Require Citations in Responses
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="requireStructure">
+          Require Structured Responses
+        </label>
+      </div>
+    </section>
+
+    <section class="settings-section">
+      <h2>Privacy & Data</h2>
+      <p class="help-text">
+        This extension stores anonymized health metrics locally. No data is sent to external servers except API calls to your selected provider.
+      </p>
+      
+      <button id="clearDataBtn" class="btn btn-secondary">Clear All Stored Data</button>
+      <button id="exportMetricsBtn" class="btn btn-secondary">Export Metrics</button>
+    </section>
+
+    <div class="save-section">
+      <button id="saveBtn" class="btn btn-primary">Save Settings</button>
+      <span id="saveStatus" class="save-status"></span>
+    </div>
+  </div>
+
+  <script src="options.js" type="module"></script>
+</body>
+</html>

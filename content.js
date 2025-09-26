@@ -1,0 +1,1 @@
+console.log('Prompt Guide content script loaded');

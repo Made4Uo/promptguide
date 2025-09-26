@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prompt Guide</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Prompt Guide</h1>
+      <div id="healthIndicator" class="health-indicator">
+        <span class="health-dot"></span>
+        <span class="health-text">Initializing...</span>
+      </div>
+    </header>
+
+    <section class="prompt-section">
+      <label for="promptInput">Your Prompt:</label>
+      <textarea 
+        id="promptInput" 
+        placeholder="Enter your prompt here..."
+        rows="6"
+      ></textarea>
+      
+      <div class="quality-indicator" id="qualityIndicator" style="display: none;">
+        <div class="quality-bar">
+          <div class="quality-fill" id="qualityFill"></div>
+        </div>
+        <div class="quality-suggestions" id="qualitySuggestions"></div>
+      </div>
+
+      <div class="options">
+        <label>
+          <input type="checkbox" id="enhanceClarity" checked>
+          Enhance Clarity
+        </label>
+        <label>
+          <input type="checkbox" id="detectHallucinations" checked>
+          Detect Hallucinations
+        </label>
+        <label>
+          <input type="checkbox" id="requireCitations">
+          Require Citations
+        </label>
+        <label>
+          <input type="checkbox" id="selfConsistencyCheck">
+          Self-Consistency Check
+        </label>
+      </div>
+
+      <button id="generateBtn" class="btn btn-primary">Generate Response</button>
+      
+      <div class="enhanced-prompt-section" id="enhancedPromptSection" style="display: none;">
+        <div class="enhanced-prompt-header" id="enhancedPromptHeader">
+          <span>📝 Enhanced Prompt</span>
+          <button class="toggle-btn" id="toggleEnhancedPrompt">▼</button>
+        </div>
+        <div class="enhanced-prompt-content" id="enhancedPromptContent"></div>
+      </div>
+    </section>
+
+    <section class="response-section" id="responseSection" style="display: none;">
+      <h3>Response:</h3>
+      <div id="responseText" class="response-text"></div>
+      
+      <div id="hallucinationWarning" class="warning-box" style="display: none;">
+        <h4>⚠️ Hallucination Detection:</h4>
+        <div id="hallucinationFlags"></div>
+      </div>
+
+      <div class="response-meta">
+        <span id="responseMeta"></span>
+      </div>
+    </section>
+
+    <section class="session-section">
+      <div class="session-info">
+        <span id="conversationStats">Conversation: 0 messages</span>
+      </div>
+      <button id="summarizeBtn" class="btn btn-secondary">
+        📝 Summarize & New Session
+      </button>
+    </section>
+
+    <div id="summaryModal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <h3>Session Summary</h3>
+        <div id="summaryText"></div>
+        <button id="closeSummaryBtn" class="btn btn-primary">Close</button>
+      </div>
+    </div>
+
+    <footer>
+      <a href="options.html" target="_blank">⚙️ Settings</a>
+      <span id="providerInfo"></span>
+    </footer>
+  </div>
+
+  <script src="popup.js" type="module"></script>
+</body>
+</html>

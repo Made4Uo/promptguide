@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Prompt Guide",
+  "version": "1.0.0",
+  "description": "Enhance prompts, track session health, detect hallucinations, and summarize conversations with Chrome AI or fallback providers",
+  "permissions": ["storage", "activeTab"],
+  "optional_permissions": [],
+  "host_permissions": [],
+  "background": {
+    "service_worker": "service_worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "assets/icons/icon16.jpg",
+      "48": "assets/icons/icon48.jpg",
+      "128": "assets/icons/icon128.jpg"
+    }
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "assets/icons/icon16.jpg",
+    "48": "assets/icons/icon48.jpg",
+    "128": "assets/icons/icon128.jpg"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}
