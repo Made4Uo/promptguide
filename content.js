@@ -21,10 +21,12 @@ function injectSidebar() {
     container.innerHTML = html;
     shadowRoot.appendChild(container);
 
+    window.__PROMPT_GUIDE_SHADOW_ROOT__ = shadowRoot;
+
     const script = document.createElement("script");
     script.src = chrome.runtime.getURL("sidebar.js");
     script.type = "module";
-    shadowRoot.appendChild(script);
+    document.head.appendChild(script);
   });
 
   document.body.appendChild(shadowHost);
@@ -38,17 +40,51 @@ async function injectButtons() {
   inject();
 }
 
+function startMessageTracking() {
+  const script = document.createElement("script");
+  script.src = chrome.runtime.getURL("lib/messageTracker.js");
+  script.type = "module";
+  script.onload = () => {
+    console.log("Message tracker loaded");
+  };
+  script.onerror = (err) => {
+    console.error("Failed to load message tracker:", err);
+  };
+  document.head.appendChild(script);
+}
+
 chrome.storage.sync.get(["showSidebar"], (result) => {
   if (result.showSidebar !== false) {
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", () => {
         injectSidebar();
         injectButtons();
+        startMessageTracking();
       });
     } else {
       injectSidebar();
       injectButtons();
+      startMessageTracking();
     }
+  }
+});
+
+window.addEventListener('message', async (event) => {
+  if (event.data.source !== 'prompt-guide-sidebar') return;
+  
+  try {
+    const response = await chrome.runtime.sendMessage(event.data.payload);
+    window.postMessage({
+      source: 'prompt-guide-content',
+      responseId: event.data.requestId,
+      response: response
+    }, '*');
+  } catch (error) {
+    window.postMessage({
+      source: 'prompt-guide-content',
+      responseId: event.data.requestId,
+      response: { success: false, error: error.message }
+    }, '*');
   }
 });
 

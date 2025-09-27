@@ -28,7 +28,7 @@
               ></circle>
             </svg>
             <div class="meter-value">
-              <span id="healthScore">100</span>
+              <span id="healthScore">0</span>
             </div>
           </div>
           <div class="meter-details">
@@ -130,6 +130,19 @@
             </div>
           </div>
         </div>
+
+        <button id="promptsBtn" class="sidebar-action-btn">Prompts</button>
+        <button id="settingsBtn" class="sidebar-action-btn">Settings</button>
+      </div>
+    </div>
+
+    <div id="promptsPanel" class="side-panel" style="display: none">
+      <div class="panel-header">
+        <h2>Saved Prompts</h2>
+        <button id="closePromptsPanel" class="close-panel-btn">✕</button>
+      </div>
+      <div class="panel-content" id="promptsPanelContent">
+        <div class="loading">Loading prompts...</div>
       </div>
     </div>
 

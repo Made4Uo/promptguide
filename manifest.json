@@ -45,7 +45,7 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["sidebar.html", "sidebar.css", "sidebar.js", "lib/platformSelectors.js", "lib/buttonInjector.js"],
+      "resources": ["sidebar.html", "sidebar.css", "sidebar.js", "lib/platformSelectors.js", "lib/buttonInjector.js", "lib/messageTracker.js"],
       "matches": [
         "https://chat.openai.com/*",
         "https://chatgpt.com/*",

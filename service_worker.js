@@ -1,8 +1,8 @@
-import { ProviderManager } from './lib/providerManager.js';
-import { HealthTracker } from './lib/health.js';
-import { HallucinationDetector } from './lib/hallucination.js';
-import { PromptEnhancer } from './lib/promptEnhancer.js';
-import { Summarizer } from './lib/summarize.js';
+import { ProviderManager } from "./lib/providerManager.js";
+import { HealthTracker } from "./lib/health.js";
+import { HallucinationDetector } from "./lib/hallucination.js";
+import { PromptEnhancer } from "./lib/promptEnhancer.js";
+import { Summarizer } from "./lib/summarize.js";
 
 let providerManager;
 let healthTracker;
@@ -13,10 +13,14 @@ let summarizer;
 async function initialize() {
   providerManager = new ProviderManager();
   await providerManager.initialize();
-  
+
   healthTracker = new HealthTracker();
   hallucinationDetector = new HallucinationDetector(providerManager);
-  promptEnhancer = new PromptEnhancer(providerManager, healthTracker, hallucinationDetector);
+  promptEnhancer = new PromptEnhancer(
+    providerManager,
+    healthTracker,
+    hallucinationDetector
+  );
   summarizer = new Summarizer(providerManager, healthTracker);
 }
 
@@ -27,7 +31,7 @@ chrome.runtime.onInstalled.addListener(async () => {
     selfConsistencyCheck: false,
     crossProviderCheck: false,
     requireCitations: false,
-    enhanceClarity: true
+    enhanceClarity: true,
   });
 });
 
@@ -42,35 +46,35 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
 async function savePromptToStorage(prompt, timestamp) {
   try {
-    const result = await chrome.storage.local.get(['savedPrompts']);
+    const result = await chrome.storage.local.get(["savedPrompts"]);
     const savedPrompts = result.savedPrompts || [];
-    
+
     savedPrompts.unshift({
       id: Date.now(),
       prompt,
       timestamp,
-      date: new Date(timestamp).toLocaleString()
+      date: new Date(timestamp).toLocaleString(),
     });
-    
+
     if (savedPrompts.length > 100) {
       savedPrompts.pop();
     }
-    
+
     await chrome.storage.local.set({ savedPrompts });
     return true;
   } catch (error) {
-    console.error('Error saving prompt:', error);
+    console.error("Error saving prompt:", error);
     return false;
   }
 }
 
 async function getSavedPrompts(limit = 50) {
   try {
-    const result = await chrome.storage.local.get(['savedPrompts']);
+    const result = await chrome.storage.local.get(["savedPrompts"]);
     const savedPrompts = result.savedPrompts || [];
     return savedPrompts.slice(0, limit);
   } catch (error) {
-    console.error('Error getting saved prompts:', error);
+    console.error("Error getting saved prompts:", error);
     return [];
   }
 }
@@ -82,7 +86,7 @@ async function handleMessage(request, sender, sendResponse) {
     }
 
     switch (request.action) {
-      case 'generatePrompt':
+      case "generatePrompt":
         const result = await promptEnhancer.enhanceAndGenerate(
           request.prompt,
           request.options || {}
@@ -91,72 +95,126 @@ async function handleMessage(request, sender, sendResponse) {
         sendResponse({ success: true, data: result });
         break;
 
-      case 'summarizeAndStartNew':
-        const summaryResult = await summarizer.summarizeAndStartNew(request.options || {});
+      case "summarizeAndStartNew":
+        const summaryResult = await summarizer.summarizeAndStartNew(
+          request.options || {}
+        );
         sendResponse({ success: true, data: summaryResult });
         break;
 
-      case 'getHealthStatus':
+      case "getHealthStatus":
         const health = healthTracker.getHealthStatus();
         sendResponse({ success: true, data: health });
         break;
 
-      case 'getCapabilities':
+      case "getCapabilities":
         const capabilities = providerManager.getCapabilities();
         sendResponse({ success: true, data: capabilities });
         break;
 
-      case 'setProvider':
+      case "setProvider":
         providerManager.setProvider(request.provider);
         sendResponse({ success: true });
         break;
 
-      case 'analyzePromptQuality':
-        const analysis = await promptEnhancer.analyzePromptQuality(request.prompt);
+      case "analyzePromptQuality":
+        const analysis = await promptEnhancer.analyzePromptQuality(
+          request.prompt
+        );
         sendResponse({ success: true, data: analysis });
         break;
 
-      case 'getConversationStats':
+      case "getConversationStats":
         const stats = {
-          conversationLength: summarizer.getConversationLength(),
-          totalTokens: summarizer.getTotalTokens()
+          conversationLength: healthTracker.currentSession.conversationMessageCount || summarizer.getConversationLength(),
+          totalTokens: healthTracker.currentSession.conversationTokens || summarizer.getTotalTokens(),
         };
         sendResponse({ success: true, data: stats });
         break;
 
-      case 'getSummaries':
+      case "getSummaries":
         const summaries = await summarizer.getSummaries(request.limit || 10);
         sendResponse({ success: true, data: summaries });
         break;
 
-      case 'reinitialize':
+      case "reinitialize":
         await initialize();
         sendResponse({ success: true });
         break;
 
-      case 'enhancePrompt':
-        const settings = await chrome.storage.sync.get(['enhanceClarity', 'requireCitations', 'requireStructure']);
+      case "enhancePrompt":
+        const settings = await chrome.storage.sync.get([
+          "enhanceClarity",
+          "requireCitations",
+          "requireStructure",
+        ]);
         const enhanced = promptEnhancer.enhancePrompt(request.prompt, settings);
         sendResponse({ success: true, enhancedPrompt: enhanced });
         break;
 
-      case 'summarizeSession':
-        const sessionSummary = await summarizer.summarizeAndStartNew({ createNewSession: false });
+      case "summarizeSession":
+        const sessionSummary = await summarizer.summarizeAndStartNew({
+          createNewSession: false,
+        });
         sendResponse({ success: true, summary: sessionSummary.summary });
         break;
 
-      case 'savePrompt':
-        const saved = await savePromptToStorage(request.prompt, request.timestamp);
+      case "summarizeConversation":
+        const summaryConversationResult = await providerManager.summarize(
+          request.conversationText,
+          {
+            length: "medium",
+            format: "plain-text",
+            type: "key-points",
+          }
+        );
+        sendResponse({
+          success: true,
+          summary:
+            summaryConversationResult.text || "Could not generate summary",
+        });
+        break;
+
+      case "savePrompt":
+        const saved = await savePromptToStorage(
+          request.prompt,
+          request.timestamp
+        );
         sendResponse({ success: true, saved });
         break;
 
-      case 'getSavedPrompts':
+      case "getSavedPrompts":
         const savedPrompts = await getSavedPrompts(request.limit || 50);
         sendResponse({ success: true, prompts: savedPrompts });
         break;
 
+      case "openOptions":
+        chrome.runtime.openOptionsPage();
+        sendResponse({ success: true });
+        break;
+
+      case "getStorage":
+        const getData = await chrome.storage.local.get(request.keys);
+        sendResponse({ success: true, data: getData });
+        break;
+
+      case "setStorage":
+        await chrome.storage.local.set(request.data);
+        sendResponse({ success: true });
+        break;
+
+      case "trackMessage":
+        healthTracker.recordConversationMessage(request.data);
+        sendResponse({ success: true });
+        break;
+
+      case "updateConversationStats":
+        healthTracker.updateConversationStats(request.data);
+        sendResponse({ success: true });
+        break;
+
       default:
-        sendResponse({ success: false, error: 'Unknown action' });
+        sendResponse({ success: false, error: "Unknown action" });
     }
   } catch (error) {
     sendResponse({ success: false, error: error.message });
