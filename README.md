@@ -23,7 +23,18 @@ A Chrome MV3 extension that enhances prompts, tracks session health, detects lik
 ### 📊 Session Health Tracking
 
 - **Real-time Monitoring**: Track latency, error rate, token usage, and confidence
-- **Health Indicators**: Visual status (healthy/degraded/unhealthy)
+- **Draggable Widget**: Beautiful circular meter UI on AI chat platforms
+- **Works On**: ChatGPT, Claude, Perplexity, Gemini, Copilot, Poe, You.com, Mistral, and more
+- **Health Indicators**: Visual status (healthy/degraded/unhealthy) with color-coded meters
+- **Smart Token Tracking**: 
+  - Per-provider context window limits (32K-200K tokens)
+  - Warning thresholds at 70% and 90%
+  - Real-time usage percentage with remaining capacity
+  - Automatic health degradation when approaching limits
+- **Repositionable**: Drag anywhere on screen, position persists across sessions
+- **Live Updates**: Metrics update every 2 seconds with smooth animations
+- **Hallucination Risk Meter**: Real-time visualization of hallucination detection results
+- **Session Stats**: See messages, tokens, and active provider at a glance
 - **Anonymous Metrics**: Locally stored, privacy-first analytics
 - **Provider Metrics**: Per-provider performance tracking
 
@@ -171,13 +182,54 @@ When enabled, responses are analyzed for potential hallucinations:
 3. View generated summary with conversation stats
 4. Start fresh with new session context
 
-### Health Monitoring
+### Health Monitoring Widget
 
-The health indicator shows real-time session status:
+A beautiful floating widget appears on AI chat platforms showing real-time metrics:
 
-- 🟢 **Healthy**: Normal latency, low error rate, good confidence
-- 🟡 **Degraded**: High latency or low confidence detected
-- 🔴 **Unhealthy**: High error rate or serious issues
+**Supported Platforms:**
+- ChatGPT (chat.openai.com, chatgpt.com)
+- Claude (claude.ai)
+- Perplexity (perplexity.ai)
+- Google Gemini (gemini.google.com)
+- Microsoft Copilot (copilot.microsoft.com, bing.com/chat)
+- Poe (poe.com)
+- You.com (you.com)
+- Mistral AI (chat.mistral.ai)
+- HuggingFace Chat (huggingface.co/chat)
+- Forefront (app.forefront.ai)
+
+**Health Score Meter:**
+- 🟢 **Healthy (100%)**: Normal latency, low error rate, good confidence
+- 🟡 **Degraded (70%)**: High latency or low confidence detected
+- 🔴 **Unhealthy (30%)**: High error rate or serious issues
+
+**Token Usage Meter:**
+- Shows percentage of context window used (0-100%)
+- Per-provider limits:
+  - Chrome Built-in: 32K tokens
+  - Google Gemini: 32K tokens
+  - Anthropic Claude: 200K tokens
+  - OpenAI: 128K tokens
+- 🟢 **Healthy (<70%)**: Normal usage
+- 🟡 **Warning (70-90%)**: Approaching limit
+- 🔴 **Critical (>90%)**: Near maximum capacity
+- Displays: Used / Limit / Remaining tokens
+
+**Hallucination Risk Meter:**
+- Shows risk percentage (0-100%)
+- Updates when hallucination detection runs
+- Color-coded: Green (low risk), Yellow (medium), Red (high)
+
+**Session Stats:**
+- 💬 Total messages in conversation
+- 🪙 Token usage
+- ⚡ Active provider (Chrome AI, Google, Claude, OpenAI)
+
+**Widget Controls:**
+- Drag the header to reposition anywhere on screen
+- Click the `−` button to collapse/expand
+- Position saves automatically
+- Toggle visibility in Options → Display Settings
 
 ## Architecture
 

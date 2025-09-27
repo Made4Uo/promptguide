@@ -40,6 +40,41 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   return true;
 });
 
+async function savePromptToStorage(prompt, timestamp) {
+  try {
+    const result = await chrome.storage.local.get(['savedPrompts']);
+    const savedPrompts = result.savedPrompts || [];
+    
+    savedPrompts.unshift({
+      id: Date.now(),
+      prompt,
+      timestamp,
+      date: new Date(timestamp).toLocaleString()
+    });
+    
+    if (savedPrompts.length > 100) {
+      savedPrompts.pop();
+    }
+    
+    await chrome.storage.local.set({ savedPrompts });
+    return true;
+  } catch (error) {
+    console.error('Error saving prompt:', error);
+    return false;
+  }
+}
+
+async function getSavedPrompts(limit = 50) {
+  try {
+    const result = await chrome.storage.local.get(['savedPrompts']);
+    const savedPrompts = result.savedPrompts || [];
+    return savedPrompts.slice(0, limit);
+  } catch (error) {
+    console.error('Error getting saved prompts:', error);
+    return [];
+  }
+}
+
 async function handleMessage(request, sender, sendResponse) {
   try {
     if (!providerManager) {
@@ -97,6 +132,27 @@ async function handleMessage(request, sender, sendResponse) {
       case 'reinitialize':
         await initialize();
         sendResponse({ success: true });
+        break;
+
+      case 'enhancePrompt':
+        const settings = await chrome.storage.sync.get(['enhanceClarity', 'requireCitations', 'requireStructure']);
+        const enhanced = promptEnhancer.enhancePrompt(request.prompt, settings);
+        sendResponse({ success: true, enhancedPrompt: enhanced });
+        break;
+
+      case 'summarizeSession':
+        const sessionSummary = await summarizer.summarizeAndStartNew({ createNewSession: false });
+        sendResponse({ success: true, summary: sessionSummary.summary });
+        break;
+
+      case 'savePrompt':
+        const saved = await savePromptToStorage(request.prompt, request.timestamp);
+        sendResponse({ success: true, saved });
+        break;
+
+      case 'getSavedPrompts':
+        const savedPrompts = await getSavedPrompts(request.limit || 50);
+        sendResponse({ success: true, prompts: savedPrompts });
         break;
 
       default:

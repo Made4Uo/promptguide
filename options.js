@@ -22,7 +22,8 @@ async function loadSettings() {
     'nWay',
     'enhanceClarity',
     'requireCitations',
-    'requireStructure'
+    'requireStructure',
+    'showSidebar'
   ]);
 
   document.getElementById('providerSelect').value = settings.selectedProvider || 'chrome-builtin';
@@ -36,6 +37,7 @@ async function loadSettings() {
   document.getElementById('enhanceClarity').checked = settings.enhanceClarity !== false;
   document.getElementById('requireCitations').checked = settings.requireCitations || false;
   document.getElementById('requireStructure').checked = settings.requireStructure || false;
+  document.getElementById('showSidebar').checked = settings.showSidebar !== false;
 }
 
 async function loadCapabilities() {
@@ -102,7 +104,8 @@ async function saveSettings() {
     nWay: parseInt(document.getElementById('nWay').value),
     enhanceClarity: document.getElementById('enhanceClarity').checked,
     requireCitations: document.getElementById('requireCitations').checked,
-    requireStructure: document.getElementById('requireStructure').checked
+    requireStructure: document.getElementById('requireStructure').checked,
+    showSidebar: document.getElementById('showSidebar').checked
   };
 
   try {

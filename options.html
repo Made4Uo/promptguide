@@ -114,6 +114,27 @@
     </section>
 
     <section class="settings-section">
+      <h2>Display Settings</h2>
+      
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="showSidebar" checked>
+          Show Health Monitor Widget on AI Chat Platforms
+        </label>
+        <small>Display a draggable sidebar widget on ChatGPT, Claude, Perplexity, Gemini, Copilot, and other AI platforms showing real-time health and hallucination metrics</small>
+      </div>
+    </section>
+
+    <section class="settings-section">
+      <h2>Saved Prompts</h2>
+      <p class="help-text">
+        Access and manage your saved prompts.
+      </p>
+      
+      <button id="viewPromptsBtn" class="btn btn-secondary" onclick="window.open('saved_prompts.html', '_blank')">📋 View Saved Prompts</button>
+    </section>
+
+    <section class="settings-section">
       <h2>Privacy & Data</h2>
       <p class="help-text">
         This extension stores anonymized health metrics locally. No data is sent to external servers except API calls to your selected provider.

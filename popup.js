@@ -92,6 +92,17 @@ async function generateResponse() {
       currentResponse = response.data;
       displayResponse(response.data);
       await updateConversationStats();
+      
+      if (response.data.hallucinationAnalysis) {
+        chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+          if (tabs[0]) {
+            chrome.tabs.sendMessage(tabs[0].id, {
+              action: 'updateHallucination',
+              data: response.data.hallucinationAnalysis
+            }).catch(() => {});
+          }
+        });
+      }
     } else {
       showError(response.error || 'Failed to generate response');
     }

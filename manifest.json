@@ -21,9 +21,48 @@
   "options_page": "options.html",
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
+      "matches": [
+        "https://chat.openai.com/*",
+        "https://chatgpt.com/*",
+        "https://www.perplexity.ai/*",
+        "https://perplexity.ai/*",
+        "https://claude.ai/*",
+        "https://gemini.google.com/*",
+        "https://bard.google.com/*",
+        "https://copilot.microsoft.com/*",
+        "https://www.bing.com/*",
+        "https://huggingface.co/*",
+        "https://poe.com/*",
+        "https://you.com/*",
+        "https://chat.mistral.ai/*",
+        "https://app.forefront.ai/*",
+        "https://labs.perplexity.ai/*"
+      ],
       "js": ["content.js"],
+      "css": ["sidebar.css"],
       "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["sidebar.html", "sidebar.css", "sidebar.js", "lib/platformSelectors.js", "lib/buttonInjector.js"],
+      "matches": [
+        "https://chat.openai.com/*",
+        "https://chatgpt.com/*",
+        "https://www.perplexity.ai/*",
+        "https://perplexity.ai/*",
+        "https://claude.ai/*",
+        "https://gemini.google.com/*",
+        "https://bard.google.com/*",
+        "https://copilot.microsoft.com/*",
+        "https://www.bing.com/*",
+        "https://huggingface.co/*",
+        "https://poe.com/*",
+        "https://you.com/*",
+        "https://chat.mistral.ai/*",
+        "https://app.forefront.ai/*",
+        "https://labs.perplexity.ai/*"
+      ]
     }
   ],
   "icons": {

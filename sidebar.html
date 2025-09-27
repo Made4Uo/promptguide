@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prompt Guide - Health Monitor</title>
+  </head>
+  <body>
+    <div id="healthWidget" class="health-widget">
+      <div class="widget-header">
+        <span class="widget-title">📊</span>
+        <button id="toggleWidget" class="toggle-btn">−</button>
+      </div>
+      <hr />
+
+      <div class="widget-content" id="widgetContent">
+        <div class="meter-section" title="Health Status">
+          <h3>Health</h3>
+          <div class="meter-container">
+            <svg class="circular-meter" viewBox="0 0 100 100">
+              <circle class="meter-bg" cx="50" cy="50" r="45"></circle>
+              <circle
+                class="meter-fill health-meter"
+                id="healthMeter"
+                cx="50"
+                cy="50"
+                r="45"
+              ></circle>
+            </svg>
+            <div class="meter-value">
+              <span id="healthScore">100</span>
+            </div>
+          </div>
+          <div class="meter-details">
+            <div class="detail-item">
+              <span class="detail-label">Latency:</span>
+              <span class="detail-value" id="latencyValue">0ms</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Errors:</span>
+              <span class="detail-value" id="errorRate">0%</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Requests:</span>
+              <span class="detail-value" id="totalRequests">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="meter-section" title="LLM Usage">
+          <h3>Usage</h3>
+          <div class="meter-container">
+            <svg class="circular-meter" viewBox="0 0 100 100">
+              <circle class="meter-bg" cx="50" cy="50" r="45"></circle>
+              <circle
+                class="meter-fill token-meter"
+                id="tokenMeter"
+                cx="50"
+                cy="50"
+                r="45"
+              ></circle>
+            </svg>
+            <div class="meter-value">
+              <span id="tokenPercentage">0</span>
+            </div>
+          </div>
+          <div class="meter-details">
+            <div class="detail-item">
+              <span class="detail-label">Used:</span>
+              <span class="detail-value" id="tokensUsed">0</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Limit:</span>
+              <span class="detail-value" id="tokenLimit">--</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Remaining:</span>
+              <span class="detail-value" id="tokensRemaining">--</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="meter-section" title="Hallucination Risk">
+          <h3>Risk</h3>
+          <div class="meter-container">
+            <svg class="circular-meter" viewBox="0 0 100 100">
+              <circle class="meter-bg" cx="50" cy="50" r="45"></circle>
+              <circle
+                class="meter-fill hallucination-meter"
+                id="hallucinationMeter"
+                cx="50"
+                cy="50"
+                r="45"
+              ></circle>
+            </svg>
+            <div class="meter-value">
+              <span id="hallucinationScore">0</span>
+            </div>
+          </div>
+          <div class="meter-details">
+            <div class="detail-item">
+              <span class="detail-label">Confidence:</span>
+              <span class="detail-value" id="confidenceValue">--</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Flags:</span>
+              <span class="detail-value" id="flagsCount">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="meter-section">
+          <hr />
+          <div class="session-stats">
+            <div class="stat-item">
+              <div class="stat-info">
+                <span class="stat-value" id="sessionMessages">0</span>
+                <span class="stat-label">Messages</span>
+              </div>
+
+              <div class="stat-info">
+                <span class="stat-value" id="sessionTokens">0</span>
+                <span class="stat-label">Tokens</span>
+              </div>
+
+              <div class="stat-info">
+                <span class="stat-value" id="sessionProvider">--</span>
+                <span class="stat-label">Provider</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="sidebar.js" type="module"></script>
+  </body>
+</html>
