@@ -36,7 +36,8 @@
         "https://you.com/*",
         "https://chat.mistral.ai/*",
         "https://app.forefront.ai/*",
-        "https://labs.perplexity.ai/*"
+        "https://labs.perplexity.ai/*",
+        "https://chat.deepseek.com/*"
       ],
       "js": ["content.js"],
       "css": ["sidebar.css"],
@@ -45,7 +46,14 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["sidebar.html", "sidebar.css", "sidebar.js", "lib/platformSelectors.js", "lib/buttonInjector.js", "lib/messageTracker.js"],
+      "resources": [
+        "sidebar.html",
+        "sidebar.css",
+        "sidebar.js",
+        "lib/platformSelectors.js",
+        "lib/buttonInjector.js",
+        "lib/messageTracker.js"
+      ],
       "matches": [
         "https://chat.openai.com/*",
         "https://chatgpt.com/*",

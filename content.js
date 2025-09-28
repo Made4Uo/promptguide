@@ -17,11 +17,12 @@ function injectSidebar() {
     style.textContent = css;
     shadowRoot.appendChild(style);
 
-    const container = document.createElement("div");
+    const container = document.createElement("prompt-guide-sidebar");
     container.innerHTML = html;
     shadowRoot.appendChild(container);
 
     window.__PROMPT_GUIDE_SHADOW_ROOT__ = shadowRoot;
+    console.log("🌟 Prompt Guide sidebar injected");
 
     const script = document.createElement("script");
     script.src = chrome.runtime.getURL("sidebar.js");
@@ -69,22 +70,41 @@ chrome.storage.sync.get(["showSidebar"], (result) => {
   }
 });
 
-window.addEventListener('message', async (event) => {
-  if (event.data.source !== 'prompt-guide-sidebar') return;
-  
-  try {
-    const response = await chrome.runtime.sendMessage(event.data.payload);
-    window.postMessage({
-      source: 'prompt-guide-content',
-      responseId: event.data.requestId,
-      response: response
-    }, '*');
-  } catch (error) {
-    window.postMessage({
-      source: 'prompt-guide-content',
-      responseId: event.data.requestId,
-      response: { success: false, error: error.message }
-    }, '*');
+window.addEventListener("message", async (event) => {
+  // Handle sidebar messages
+  if (event.data.source === "prompt-guide-sidebar") {
+    try {
+      const response = await chrome.runtime.sendMessage(event.data.payload);
+      window.postMessage(
+        {
+          source: "prompt-guide-content",
+          responseId: event.data.requestId,
+          response: response,
+        },
+        "*"
+      );
+    } catch (error) {
+      window.postMessage(
+        {
+          source: "prompt-guide-content",
+          responseId: event.data.requestId,
+          response: { success: false, error: error.message },
+        },
+        "*"
+      );
+    }
+  }
+
+  // Handle message tracker messages
+  if (event.data.source === "prompt-guide-tracker") {
+    try {
+      const response = await chrome.runtime.sendMessage({
+        action: event.data.action,
+        data: event.data.data,
+      });
+    } catch (error) {
+      console.error(`Content: Error forwarding ${event.data.action}:`, error);
+    }
   }
 });
 

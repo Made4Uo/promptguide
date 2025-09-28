@@ -25,6 +25,7 @@ async function initialize() {
 }
 
 chrome.runtime.onInstalled.addListener(async () => {
+  console.log("🔧 SERVICE WORKER INSTALLED");
   await initialize();
   await chrome.storage.sync.set({
     detectHallucinations: true,
@@ -36,6 +37,7 @@ chrome.runtime.onInstalled.addListener(async () => {
 });
 
 chrome.runtime.onStartup.addListener(async () => {
+  console.log("🌟 SERVICE WORKER STARTUP");
   await initialize();
 });
 
@@ -80,6 +82,7 @@ async function getSavedPrompts(limit = 50) {
 }
 
 async function handleMessage(request, sender, sendResponse) {
+  console.log("🚀 SERVICE WORKER RECEIVED MESSAGE:", request.action);
   try {
     if (!providerManager) {
       await initialize();
@@ -104,6 +107,7 @@ async function handleMessage(request, sender, sendResponse) {
 
       case "getHealthStatus":
         const health = healthTracker.getHealthStatus();
+        console.log("Service worker: Health status", health);
         sendResponse({ success: true, data: health });
         break;
 
@@ -126,9 +130,14 @@ async function handleMessage(request, sender, sendResponse) {
 
       case "getConversationStats":
         const stats = {
-          conversationLength: healthTracker.currentSession.conversationMessageCount || summarizer.getConversationLength(),
-          totalTokens: healthTracker.currentSession.conversationTokens || summarizer.getTotalTokens(),
+          conversationLength:
+            healthTracker.currentSession.requests.length ||
+            summarizer.getConversationLength(),
+          totalTokens:
+            healthTracker.currentSession.totalTokens ||
+            summarizer.getTotalTokens(),
         };
+        console.log("Service worker: Conversation stats", stats);
         sendResponse({ success: true, data: stats });
         break;
 
@@ -143,13 +152,36 @@ async function handleMessage(request, sender, sendResponse) {
         break;
 
       case "enhancePrompt":
-        const settings = await chrome.storage.sync.get([
-          "enhanceClarity",
-          "requireCitations",
-          "requireStructure",
-        ]);
-        const enhanced = promptEnhancer.enhancePrompt(request.prompt, settings);
-        sendResponse({ success: true, enhancedPrompt: enhanced });
+        console.log(
+          "🎨 Enhancing prompt:",
+          request.prompt,
+          "from hostname:",
+          request.hostname
+        );
+
+        // Directly call providerManager with dynamic enhancement
+        // Skip the template enhancement from promptEnhancer
+        const enhancedResult = await providerManager.generatePrompt(
+          request.prompt,
+          {
+            skipTemplateEnhancement: true,
+            hostname: request.hostname,
+          }
+        );
+
+        console.log("❤️ Enhanced prompt result:", enhancedResult);
+
+        if (enhancedResult.error) {
+          sendResponse({
+            success: false,
+            error: enhancedResult.error,
+          });
+        } else {
+          sendResponse({
+            success: true,
+            enhancedPrompt: enhancedResult.text,
+          });
+        }
         break;
 
       case "summarizeSession":
@@ -200,6 +232,37 @@ async function handleMessage(request, sender, sendResponse) {
 
       case "setStorage":
         await chrome.storage.local.set(request.data);
+        sendResponse({ success: true });
+        break;
+
+      case "trackBatchMessages":
+        console.log(
+          "Service worker: Tracking batch of",
+          request.data.messages.length,
+          "messages",
+          "with model:",
+          request.data.model,
+          "pageSessionId:",
+          request.data.pageSessionId
+        );
+
+        // Check if this is a new page session
+        if (
+          request.data.pageSessionId &&
+          healthTracker.currentSession.pageSessionId !==
+            request.data.pageSessionId
+        ) {
+          healthTracker.resetConversationTracking(request.data.pageSessionId);
+        }
+
+        request.data.messages.forEach((msgData) => {
+          healthTracker.recordConversationMessage({
+            ...msgData,
+            hostname: request.data.hostname,
+            model: request.data.model,
+          });
+        });
+
         sendResponse({ success: true });
         break;
 

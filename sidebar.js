@@ -220,7 +220,7 @@ async function updateMetrics() {
 }
 
 function updateHealthMeter(healthData) {
-  const { status, metrics, session, tokenUsage } = healthData;
+  const { status, metrics, session, tokenUsage, hallucination } = healthData;
 
   let healthScore = 100;
   if (status === "degraded") healthScore = 70;
@@ -228,7 +228,6 @@ function updateHealthMeter(healthData) {
 
   const healthMeter = doc.querySelector("#healthMeter");
   const healthScoreEl = doc.querySelector("#healthScore");
-  console.log("Health meter elements:", healthData);
 
   if (!healthMeter || !healthScoreEl) {
     console.log(
@@ -246,17 +245,37 @@ function updateHealthMeter(healthData) {
   healthMeter.setAttribute("class", `meter-fill health-meter ${status}`);
   healthScoreEl.textContent = Math.round(healthScore);
 
-  doc.getElementById("latencyValue").textContent = `${Math.round(
-    metrics.avgLatency || 0
-  )}ms`;
+  doc.getElementById("latencyValue").textContent = formatLatency(
+    Math.round(metrics.avgLatency || 0)
+  );
+
   doc.getElementById("errorRate").textContent = `${Math.round(
     (metrics.errorRate || 0) * 100
   )}%`;
+
   doc.getElementById("totalRequests").textContent = metrics.totalRequests || 0;
 
   if (tokenUsage) {
     updateTokenMeter(tokenUsage);
   }
+
+  if (hallucination) {
+    updateHallucinationMeter(hallucination);
+  }
+}
+
+function formatLatency(value) {
+  if (value < 1000) {
+    // milliseconds under 1 second, keep as ms
+    return `${value}ms`;
+  }
+  let seconds = value / 1000;
+  if (seconds < 60) {
+    // seconds under a minute
+    return `${+seconds.toFixed(1)}s`;
+  }
+  let minutes = seconds / 60;
+  return `${+minutes.toFixed(1)}m`;
 }
 
 function updateTokenMeter(tokenUsage) {
@@ -274,14 +293,11 @@ function updateTokenMeter(tokenUsage) {
   tokenMeter.style.strokeDashoffset = offset;
 
   let statusClass = "";
-  let statusText = "Healthy";
 
   if (tokenUsage.status === "critical") {
     statusClass = "critical";
-    statusText = "Critical";
   } else if (tokenUsage.status === "warning") {
     statusClass = "warning";
-    statusText = "Warning";
   }
 
   tokenMeter.setAttribute("class", `meter-fill token-meter ${statusClass}`);
@@ -310,6 +326,7 @@ function updateHallucinationMeter(hallucinationData) {
   const hallucinationScore = doc.querySelector("#hallucinationScore");
   const confidenceValue = doc.querySelector("#confidenceValue");
   const flagsCount = doc.querySelector("#flagsCount");
+  const hallucinationStatusEl = doc.querySelector("#hallucinationStatus");
 
   if (!hallucinationScore) {
     return;
@@ -323,6 +340,7 @@ function updateHallucinationMeter(hallucinationData) {
   }
 
   const score = Math.round(hallucinationData.overallScore * 100);
+
   const risk = 100 - score;
 
   const hallucinationMeter = doc.getElementById("hallucinationMeter");
@@ -331,7 +349,7 @@ function updateHallucinationMeter(hallucinationData) {
   if (!hallucinationMeter) return;
 
   const circumference = 283;
-  const offset = circumference - (score / 100) * circumference;
+  const offset = circumference - (risk / 100) * circumference;
 
   hallucinationMeter.style.strokeDashoffset = offset;
 
@@ -352,18 +370,23 @@ function updateHallucinationMeter(hallucinationData) {
   );
   hallucinationScoreEl.textContent = risk;
 
-  hallucinationStatusEl.textContent = statusText;
-  hallucinationStatusEl.className = `meter-status ${
-    statusClass === "danger"
-      ? "unhealthy"
-      : statusClass === "warning"
-      ? "degraded"
-      : "healthy"
-  }`;
+  if (hallucinationStatusEl) {
+    hallucinationStatusEl.textContent = statusText;
+    hallucinationStatusEl.className = `meter-status ${
+      statusClass === "danger"
+        ? "unhealthy"
+        : statusClass === "warning"
+        ? "degraded"
+        : "healthy"
+    }`;
+  }
 
-  doc.getElementById("confidenceValue").textContent = `${Math.round(score)}%`;
-  doc.getElementById("flagsCount").textContent =
-    hallucinationData.flags?.length || 0;
+  if (confidenceValue) {
+    confidenceValue.textContent = `${Math.round(score)}%`;
+  }
+  if (flagsCount) {
+    flagsCount.textContent = hallucinationData.flags?.length || 0;
+  }
 }
 
 function updateSessionStats(stats) {
@@ -380,8 +403,14 @@ function updateProviderInfo(healthData) {
   if (!sessionProvider) return;
 
   const provider = healthData.session?.provider || "--";
-  sessionProvider.textContent =
-    provider === "chrome-builtin" ? "Chrome AI" : provider;
+  const model = healthData.session?.model || "";
+
+  let displayText = provider === "chrome-builtin" ? "Chrome AI" : provider;
+  if (model && model !== provider) {
+    displayText = model;
+  }
+
+  sessionProvider.textContent = displayText;
 }
 
 if (typeof chrome !== "undefined" && chrome.storage) {
@@ -494,23 +523,34 @@ function displayPrompts(prompts) {
     const copyBtn = document.createElement("button");
     copyBtn.className = "prompt-action-btn copy";
     copyBtn.setAttribute("data-id", prompt.id);
-    copyBtn.textContent = "📋 Copy";
+    copyBtn.textContent = "Copy";
     copyBtn.addEventListener("click", () =>
       copyPromptToClipboard(prompt.id, prompts)
     );
 
+    const useBtn = document.createElement("button");
+    useBtn.className = "prompt-action-btn use";
+    useBtn.setAttribute("data-id", prompt.id);
+    useBtn.textContent = "Use";
+    useBtn.addEventListener("click", () => usePrompt(prompt.id, prompts));
+
     const deleteBtn = document.createElement("button");
     deleteBtn.className = "prompt-action-btn delete";
     deleteBtn.setAttribute("data-id", prompt.id);
-    deleteBtn.textContent = "🗑️ Delete";
+    deleteBtn.textContent = "Delete";
     deleteBtn.addEventListener("click", () => deletePrompt(prompt.id));
 
+    const promptInfo = document.createElement("div");
+    promptInfo.className = "prompt-info";
+
     promptActions.appendChild(copyBtn);
+    promptActions.appendChild(useBtn);
     promptActions.appendChild(deleteBtn);
 
-    promptItem.appendChild(promptDate);
+    promptInfo.appendChild(promptDate);
+    promptInfo.appendChild(promptActions);
     promptItem.appendChild(promptText);
-    promptItem.appendChild(promptActions);
+    promptItem.appendChild(promptInfo);
 
     promptsPanelContent.appendChild(promptItem);
   });
@@ -520,6 +560,200 @@ function escapeHtml(text) {
   const div = document.createElement("div");
   div.textContent = text;
   return div.innerHTML;
+}
+
+async function usePrompt(id, prompts) {
+  const prompt = prompts.find((p) => p.id == id);
+  if (!prompt) return;
+
+  try {
+    const injected = await injectPromptToPage(prompt.prompt);
+
+    if (injected) {
+      showToast("✅ Prompt injected!");
+      const promptsPanel = doc.getElementById("promptsPanel");
+      if (promptsPanel) {
+        promptsPanel.style.display = "none";
+      }
+    } else {
+      await navigator.clipboard.writeText(prompt.prompt);
+      showToast("✅ Copied to clipboard!");
+    }
+  } catch (error) {
+    console.error("Error using prompt:", error);
+    showToast("❌ Failed to use prompt", "error");
+  }
+}
+
+async function injectPromptToPage(promptText) {
+  const textareaSelectors = [
+    "#ask-input",
+    'textarea[placeholder*="prompt"]',
+    'textarea[placeholder*="message"]',
+    'textarea[placeholder*="ask"]',
+    'textarea[placeholder*="type"]',
+    'textarea[placeholder*="Enter"]',
+    "textarea",
+    '[contenteditable="true"]',
+    'input[type="text"]',
+  ];
+
+  for (const selector of textareaSelectors) {
+    const element = document.querySelector(selector);
+    if (element && element.offsetParent !== null) {
+      if (element.tagName === "TEXTAREA" || element.tagName === "INPUT") {
+        const nativeInputValueSetter = Object.getOwnPropertyDescriptor(
+          window.HTMLTextAreaElement.prototype,
+          "value"
+        ).set;
+        nativeInputValueSetter.call(element, promptText);
+
+        element.dispatchEvent(new Event("input", { bubbles: true }));
+        element.dispatchEvent(new Event("change", { bubbles: true }));
+        element.focus();
+      } else if (element.contentEditable === "true") {
+        // Special handling for Lexical editor (Perplexity)
+        if (
+          element.id === "ask-input" ||
+          element.getAttribute("data-lexical-editor") === "true"
+        ) {
+          console.log(
+            "📝 Detected Lexical editor in sidebar, using native clipboard"
+          );
+
+          // Focus to activate the editor
+          element.focus();
+
+          // Small delay to ensure focus is complete
+          await new Promise((resolve) => setTimeout(resolve, 50));
+
+          // Select all existing content
+          const sel = window.getSelection();
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          sel.removeAllRanges();
+          sel.addRange(range);
+
+          // Use native Clipboard API
+          // try {
+          //   // Write to clipboard
+          //   await navigator.clipboard.writeText(promptText);
+
+          //   // Wait for clipboard
+          //   await new Promise((resolve) => setTimeout(resolve, 20));
+
+          //   // Create paste event with clipboardData
+          //   const pasteEvent = new ClipboardEvent("paste", {
+          //     bubbles: true,
+          //     cancelable: true,
+          //     clipboardData: new DataTransfer(),
+          //   });
+
+          //   // Set clipboardData manually
+          //   Object.defineProperty(pasteEvent, "clipboardData", {
+          //     value: {
+          //       getData: (type) => (type === "text/plain" ? promptText : ""),
+          //       types: ["text/plain"],
+          //       items: [],
+          //     },
+          //   });
+
+          //   element.dispatchEvent(pasteEvent);
+          // } catch (err) {
+          //   console.warn("Clipboard API failed, trying execCommand:", err);
+          //   document.execCommand("insertText", false, promptText);
+          // }
+
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          // Use paste event for both clearing and inserting
+          // Lexical handles paste events more reliably than execCommand
+          const dataTransfer = new DataTransfer();
+          // dataTransfer.setData("text/html", value);
+          dataTransfer.setData("text/plain", promptText);
+
+          await new Promise((resolve) => setTimeout(resolve, 50));
+
+          const pasteEvent = new ClipboardEvent("paste", {
+            clipboardData: dataTransfer,
+            bubbles: true,
+            cancelable: true,
+          });
+          await new Promise((resolve) => setTimeout(resolve, 50));
+
+          element.dispatchEvent(pasteEvent);
+        } else {
+          element.focus();
+
+          // Select entire content
+          const sel = window.getSelection();
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          sel.removeAllRanges();
+          sel.addRange(range);
+
+          // Remove ALL children (including <br> & <p>)
+          while (element.firstChild) {
+            element.removeChild(element.firstChild);
+          }
+
+          // Insert new text node
+          const textNode = document.createTextNode(promptText);
+          element.appendChild(textNode);
+
+          // Dispatch proper events for Lexical to detect change
+          element.dispatchEvent(
+            new InputEvent("beforeinput", {
+              bubbles: true,
+              cancelable: true,
+              inputType: "insertFromPaste",
+              data: promptText,
+            })
+          );
+
+          element.dispatchEvent(
+            new InputEvent("input", {
+              bubbles: true,
+              cancelable: true,
+              inputType: "insertFromPaste",
+              data: promptText,
+            })
+          );
+          // element.focus();
+          // const sel = window.getSelection();
+          // const range = document.createRange();
+          // range.selectNodeContents(element);
+          // sel.removeAllRanges();
+          // sel.addRange(range);
+          // range.deleteContents();
+          // // await new Promise((resolve) => setTimeout(resolve, 50));
+          // // document.execCommand("delete", false, null);
+          // element.dispatchEvent(
+          //   new InputEvent("beforeinput", {
+          //     inputType: "deleteContentBackward",
+          //     bubbles: true,
+          //   })
+          // );
+          // element.dispatchEvent(
+          //   new InputEvent("input", {
+          //     bubbles: true,
+          //     cancelable: true,
+          //     inputType: "insertText",
+          //     data: promptText,
+          //   })
+          // );
+        }
+      }
+
+      if (element.scrollIntoView) {
+        element.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      return true;
+    }
+  }
+
+  return false;
 }
 
 async function copyPromptToClipboard(id, prompts) {
