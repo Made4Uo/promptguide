@@ -50,6 +50,11 @@ chrome.tabs.onRemoved.addListener((tabId) => {
     tabStats.delete(tabId);
     console.log("Cleaned up stats for closed tab:", tabId);
   }
+
+  // Also clean up conversation history for the closed tab
+  if (summarizer && summarizer.clearTabHistory(tabId)) {
+    console.log("Cleaned up conversation history for closed tab:", tabId);
+  }
 });
 
 // Track when user switches tabs
@@ -102,7 +107,7 @@ async function handleMessage(request, sender, sendResponse) {
   console.log("🚀 SERVICE WORKER RECEIVED MESSAGE:", request.action, {
     hasTabId: !!sender.tab?.id,
     fromUrl: request.fromUrl,
-    requestTabId: request.tabId
+    requestTabId: request.tabId,
   });
   try {
     if (!providerManager) {
@@ -115,27 +120,35 @@ async function handleMessage(request, sender, sendResponse) {
           request.prompt,
           request.options || {}
         );
-        summarizer.addToHistory(request.prompt, result.text || result.error);
+        const generatorTabId = sender?.tab?.id || request.tabId;
+        summarizer.addToHistory(
+          request.prompt,
+          result.text || result.error,
+          generatorTabId
+        );
         sendResponse({ success: true, data: result });
         break;
 
       case "summarizeAndStartNew":
-        const summaryResult = await summarizer.summarizeAndStartNew(
-          request.options || {}
-        );
+        const summaryTabId = sender?.tab?.id || request.tabId;
+        const summaryResult = await summarizer.summarizeAndStartNew({
+          ...(request.options || {}),
+          tabId: summaryTabId,
+        });
         sendResponse({ success: true, data: summaryResult });
         break;
 
       case "getHealthStatus":
         const health = healthTracker.getHealthStatus();
-        
+
         // If we have tab-specific data, enhance the health data with it
         const healthTabId = request.tabId || sender.tab?.id;
         if (healthTabId && tabStats.has(healthTabId)) {
           const tabData = tabStats.get(healthTabId);
           // Override session provider with tab-specific info if available
           health.session = health.session || {};
-          health.session.provider = tabData.provider || tabData.hostname || "--";
+          health.session.provider =
+            tabData.provider || tabData.hostname || "--";
           health.session.model = tabData.model || "--";
           health.session.tabId = healthTabId;
         } else {
@@ -144,8 +157,12 @@ async function handleMessage(request, sender, sendResponse) {
           health.session.provider = "--";
           health.session.model = "--";
         }
-        
-        console.log("Service worker: Health status for tab", healthTabId, health);
+
+        console.log(
+          "Service worker: Health status for tab",
+          healthTabId,
+          health
+        );
         sendResponse({ success: true, data: health });
         break;
 
@@ -172,44 +189,50 @@ async function handleMessage(request, sender, sendResponse) {
           chrome.tabs.query({ url: request.fromUrl }, (tabs) => {
             if (tabs && tabs.length > 0) {
               // Find the active tab or the first matching tab
-              const activeTab = tabs.find(tab => tab.active) || tabs[0];
-              sendResponse({ 
-                success: true, 
-                data: { 
+              const activeTab = tabs.find((tab) => tab.active) || tabs[0];
+              sendResponse({
+                success: true,
+                data: {
                   tabId: activeTab.id,
                   url: activeTab.url,
-                  title: activeTab.title 
-                }
+                  title: activeTab.title,
+                },
               });
             } else {
               // Fallback to active tab
-              chrome.tabs.query({ active: true, currentWindow: true }, (fallbackTabs) => {
-                if (fallbackTabs && fallbackTabs[0]) {
-                  sendResponse({ 
-                    success: true, 
-                    data: { 
-                      tabId: fallbackTabs[0].id,
-                      url: fallbackTabs[0].url,
-                      title: fallbackTabs[0].title 
-                    }
-                  });
-                } else {
-                  sendResponse({ success: false, error: "No active tab found" });
+              chrome.tabs.query(
+                { active: true, currentWindow: true },
+                (fallbackTabs) => {
+                  if (fallbackTabs && fallbackTabs[0]) {
+                    sendResponse({
+                      success: true,
+                      data: {
+                        tabId: fallbackTabs[0].id,
+                        url: fallbackTabs[0].url,
+                        title: fallbackTabs[0].title,
+                      },
+                    });
+                  } else {
+                    sendResponse({
+                      success: false,
+                      error: "No active tab found",
+                    });
+                  }
                 }
-              });
+              );
             }
           });
         } else {
           // Original fallback
           chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
             if (tabs && tabs[0]) {
-              sendResponse({ 
-                success: true, 
-                data: { 
+              sendResponse({
+                success: true,
+                data: {
                   tabId: tabs[0].id,
                   url: tabs[0].url,
-                  title: tabs[0].title 
-                }
+                  title: tabs[0].title,
+                },
               });
             } else {
               sendResponse({ success: false, error: "No active tab found" });
@@ -221,7 +244,7 @@ async function handleMessage(request, sender, sendResponse) {
       case "getConversationStats":
         // Get tab-specific stats if available
         const requestTabId = request.tabId || sender.tab?.id;
-        
+
         // If we have a specific tab ID, use it
         if (requestTabId) {
           let stats;
@@ -234,7 +257,7 @@ async function handleMessage(request, sender, sendResponse) {
               provider: tabData.provider,
               model: tabData.model,
               isTabSpecific: true,
-              tabId: requestTabId
+              tabId: requestTabId,
             };
           } else {
             // Return zero stats for tabs with no data yet
@@ -242,7 +265,7 @@ async function handleMessage(request, sender, sendResponse) {
               conversationLength: 0,
               totalTokens: 0,
               isTabSpecific: true,
-              tabId: requestTabId
+              tabId: requestTabId,
             };
           }
           console.log("Service worker: Tab stats for", requestTabId, stats);
@@ -252,7 +275,7 @@ async function handleMessage(request, sender, sendResponse) {
           chrome.tabs.query({ url: request.fromUrl }, (tabs) => {
             let stats;
             if (tabs && tabs.length > 0) {
-              const tab = tabs.find(t => t.active) || tabs[0];
+              const tab = tabs.find((t) => t.active) || tabs[0];
               if (tabStats.has(tab.id)) {
                 const tabData = tabStats.get(tab.id);
                 stats = {
@@ -262,14 +285,14 @@ async function handleMessage(request, sender, sendResponse) {
                   provider: tabData.provider,
                   model: tabData.model,
                   isTabSpecific: true,
-                  tabId: tab.id
+                  tabId: tab.id,
                 };
               } else {
                 stats = {
                   conversationLength: 0,
                   totalTokens: 0,
                   isTabSpecific: true,
-                  tabId: tab.id
+                  tabId: tab.id,
                 };
               }
             } else {
@@ -277,14 +300,18 @@ async function handleMessage(request, sender, sendResponse) {
               stats = {
                 conversationLength:
                   healthTracker.currentSession.requests.length ||
-                  summarizer.getConversationLength(),
+                  summarizer.getConversationLength(requestTabId),
                 totalTokens:
                   healthTracker.currentSession.totalTokens ||
-                  summarizer.getTotalTokens(),
-                isTabSpecific: false
+                  summarizer.getTotalTokens(requestTabId),
+                isTabSpecific: false,
               };
             }
-            console.log("Service worker: Stats for URL", request.fromUrl, stats);
+            console.log(
+              "Service worker: Stats for URL",
+              request.fromUrl,
+              stats
+            );
             sendResponse({ success: true, data: stats });
           });
           return true;
@@ -293,11 +320,11 @@ async function handleMessage(request, sender, sendResponse) {
           const stats = {
             conversationLength:
               healthTracker.currentSession.requests.length ||
-              summarizer.getConversationLength(),
+              summarizer.getConversationLength(null),
             totalTokens:
               healthTracker.currentSession.totalTokens ||
-              summarizer.getTotalTokens(),
-            isTabSpecific: false
+              summarizer.getTotalTokens(null),
+            isTabSpecific: false,
           };
           console.log("Service worker: Fallback to global stats", stats);
           sendResponse({ success: true, data: stats });
@@ -348,8 +375,10 @@ async function handleMessage(request, sender, sendResponse) {
         break;
 
       case "summarizeSession":
+        const sessionTabId = sender?.tab?.id || request.tabId;
         const sessionSummary = await summarizer.summarizeAndStartNew({
           createNewSession: false,
+          tabId: sessionTabId,
         });
         sendResponse({ success: true, summary: sessionSummary.summary });
         break;
@@ -363,6 +392,8 @@ async function handleMessage(request, sender, sendResponse) {
             type: "key-points",
           }
         );
+
+        console.log("Conversation summary result:", summaryConversationResult);
         sendResponse({
           success: true,
           summary:
@@ -437,8 +468,13 @@ async function handleMessage(request, sender, sendResponse) {
       case "updateConversationStats":
         // Store stats per tab - try to get tab ID from sender or by URL
         let tabId = sender.tab?.id;
-        console.log("UpdateConversationStats - Initial Tab ID:", tabId, "Data:", request.data);
-        
+        console.log(
+          "UpdateConversationStats - Initial Tab ID:",
+          tabId,
+          "Data:",
+          request.data
+        );
+
         // If no tab ID from sender, try to find it by URL
         if (!tabId && (request.data.url || request.fromUrl)) {
           const targetUrl = request.data.url || request.fromUrl;
@@ -447,14 +483,17 @@ async function handleMessage(request, sender, sendResponse) {
           tabId = `url_${targetUrl}`;
           console.log("Using URL-based key instead of tab ID:", tabId);
         }
-        
+
         if (tabId) {
           // Determine provider from hostname
           let hostname = request.data.hostname || request.fromHostname || "";
           let provider = hostname;
           let model = "";
-          
-          if (hostname.includes("chatgpt.com") || hostname.includes("chat.openai.com")) {
+
+          if (
+            hostname.includes("chatgpt.com") ||
+            hostname.includes("chat.openai.com")
+          ) {
             provider = "OpenAI";
             model = "ChatGPT";
           } else if (hostname.includes("claude.ai")) {
@@ -473,7 +512,7 @@ async function handleMessage(request, sender, sendResponse) {
             provider = "Poe";
             model = "Poe";
           }
-          
+
           const statsData = {
             messageCount: request.data.messageCount || 0,
             estimatedTokens: request.data.estimatedTokens || 0,
@@ -482,15 +521,15 @@ async function handleMessage(request, sender, sendResponse) {
             provider: provider,
             model: model,
             pageSessionId: request.data.pageSessionId,
-            lastUpdated: Date.now()
+            lastUpdated: Date.now(),
           };
-          
+
           console.log("Storing tab stats:", tabId, statsData);
           tabStats.set(tabId, statsData);
         } else {
           console.log("No tab ID available for stats update");
         }
-        
+
         healthTracker.updateConversationStats(request.data);
         sendResponse({ success: true });
         break;
