@@ -1,5 +1,56 @@
 let sidebarInjected = false;
 let shadowHost = null;
+let contextInvalidated = false;
+
+function handleContextInvalidation() {
+  if (contextInvalidated) return; // Only show once
+  contextInvalidated = true;
+  
+  // Hide the sidebar if it exists
+  if (shadowHost) {
+    shadowHost.style.display = "none";
+  }
+  
+  // Create a notification banner
+  const banner = document.createElement("div");
+  banner.style.cssText = `
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #ff6b6b;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    z-index: 10000000;
+    font-size: 14px;
+    font-family: system-ui, -apple-system, sans-serif;
+    animation: slideIn 0.3s ease;
+  `;
+  banner.innerHTML = `
+    <strong>Prompt Guide Extension Updated</strong><br>
+    Please refresh the page to continue using the extension.
+    <button onclick="location.reload()" style="
+      margin-left: 10px;
+      padding: 4px 8px;
+      background: white;
+      color: #ff6b6b;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    ">Refresh Now</button>
+  `;
+  
+  document.body.appendChild(banner);
+  
+  // Auto-remove after 10 seconds
+  setTimeout(() => {
+    if (banner.parentNode) {
+      banner.remove();
+    }
+  }, 10000);
+}
 
 function injectSidebar() {
   if (sidebarInjected) return;
@@ -22,7 +73,6 @@ function injectSidebar() {
     shadowRoot.appendChild(container);
 
     window.__PROMPT_GUIDE_SHADOW_ROOT__ = shadowRoot;
-    console.log("🌟 Prompt Guide sidebar injected");
 
     const script = document.createElement("script");
     script.src = chrome.runtime.getURL("sidebar.js");
@@ -74,7 +124,27 @@ window.addEventListener("message", async (event) => {
   // Handle sidebar messages
   if (event.data.source === "prompt-guide-sidebar") {
     try {
-      const response = await chrome.runtime.sendMessage(event.data.payload);
+      // Check if extension context is still valid
+      if (!chrome.runtime?.id) {
+        window.postMessage(
+          {
+            source: "prompt-guide-content",
+            responseId: event.data.requestId,
+            response: { success: false, error: "Extension context invalidated. Please refresh the page." },
+          },
+          "*"
+        );
+        handleContextInvalidation();
+        return;
+      }
+      
+      // Add the current tab's URL to help identify it
+      const payload = {
+        ...event.data.payload,
+        fromUrl: window.location.href,
+        fromHostname: window.location.hostname
+      };
+      const response = await chrome.runtime.sendMessage(payload);
       window.postMessage(
         {
           source: "prompt-guide-content",
@@ -84,26 +154,54 @@ window.addEventListener("message", async (event) => {
         "*"
       );
     } catch (error) {
-      window.postMessage(
-        {
-          source: "prompt-guide-content",
-          responseId: event.data.requestId,
-          response: { success: false, error: error.message },
-        },
-        "*"
-      );
+      // Check if this is a context invalidation error
+      if (error.message?.includes("Extension context invalidated")) {
+        window.postMessage(
+          {
+            source: "prompt-guide-content",
+            responseId: event.data.requestId,
+            response: { success: false, error: "Extension was reloaded. Please refresh the page." },
+          },
+          "*"
+        );
+        handleContextInvalidation();
+      } else {
+        window.postMessage(
+          {
+            source: "prompt-guide-content",
+            responseId: event.data.requestId,
+            response: { success: false, error: error.message },
+          },
+          "*"
+        );
+      }
     }
   }
 
   // Handle message tracker messages
   if (event.data.source === "prompt-guide-tracker") {
     try {
+      // Check if extension context is still valid
+      if (!chrome.runtime?.id) {
+        console.log("Extension context invalidated, skipping message");
+        return;
+      }
+      
       const response = await chrome.runtime.sendMessage({
         action: event.data.action,
         data: event.data.data,
+        fromUrl: window.location.href,
+        fromHostname: window.location.hostname
       });
     } catch (error) {
-      console.error(`Content: Error forwarding ${event.data.action}:`, error);
+      // Check if this is a context invalidation error
+      if (error.message?.includes("Extension context invalidated")) {
+        console.log("Extension was reloaded/updated. Please refresh the page.");
+        // Optionally show a notification to the user
+        handleContextInvalidation();
+      } else {
+        console.error(`Content: Error forwarding ${event.data.action}:`, error);
+      }
     }
   }
 });

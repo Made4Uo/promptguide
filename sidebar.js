@@ -7,15 +7,26 @@ let currentX;
 let currentY;
 let initialX;
 let initialY;
-let xOffset = 0;
-let yOffset = 0;
+// Initialize offsets to default position (95svw, 20svh)
+let xOffset = window.innerWidth * 0.95;
+let yOffset = window.innerHeight * 0.2;
 let updateInterval = null;
 let contextValid = true;
+let dragAnimationFrame = null;
 
 const widget = doc.getElementById("healthWidget");
 const widgetHeader = doc.querySelector(".widget-header");
 const toggleBtn = doc.getElementById("toggleWidget");
 const widgetContent = doc.getElementById("widgetContent");
+
+// Set initial position immediately
+if (widget) {
+  const defaultX = window.innerWidth * 0.95; // 95% from left (95svw equivalent)
+  const defaultY = window.innerHeight * 0.2; // 20% from top (20svh equivalent)
+  widget.style.transform = `translate3d(${defaultX}px, ${defaultY}px, 0)`;
+  widget.style.left = "0";
+  widget.style.top = "0";
+}
 
 const pendingRequests = new Map();
 let requestIdCounter = 0;
@@ -58,10 +69,51 @@ function isExtensionContextValid() {
   return true;
 }
 
-async function initialize() {
-  console.log("Initializing sidebar...");
-  console.log("Document:", doc);
+// Helper function to get current tab ID
+async function getCurrentTabId() {
+  try {
+    const tabInfoResponse = await sendMessageToBackground({
+      action: "getCurrentTabInfo",
+    });
+    return tabInfoResponse?.data?.tabId;
+  } catch (error) {
+    console.log("Could not get tab ID:", error.message);
+    return null;
+  }
+}
 
+// Helper function to get tab-specific storage key
+function getTabPositionKey(tabId) {
+  return tabId ? `widgetPosition_tab_${tabId}` : "widgetPosition_default";
+}
+
+// Cleanup old localStorage entries (keep only last 50 tab positions)
+function cleanupOldPositions() {
+  try {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith("widgetPosition_tab_")) {
+        const item = JSON.parse(localStorage.getItem(key) || "{}");
+        keys.push({ key, timestamp: item.timestamp || 0 });
+      }
+    }
+
+    // Sort by timestamp and remove oldest entries if we have more than 50
+    keys.sort((a, b) => b.timestamp - a.timestamp);
+    if (keys.length > 50) {
+      const toRemove = keys.slice(50);
+      toRemove.forEach(({ key }) => {
+        localStorage.removeItem(key);
+        console.log(`Cleaned up old position for key: ${key}`);
+      });
+    }
+  } catch (e) {
+    console.log("Could not cleanup old positions:", e.message);
+  }
+}
+
+async function initialize() {
   await new Promise((resolve) => {
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", resolve);
@@ -72,54 +124,143 @@ async function initialize() {
 
   await new Promise((resolve) => setTimeout(resolve, 200));
 
-  console.log("After delay - Widget:", doc.getElementById("healthWidget"));
-  console.log("After delay - healthMeter:", doc.getElementById("healthMeter"));
+  // Cleanup old position data
+  cleanupOldPositions();
 
   await loadPosition();
   setupDragAndDrop();
   setupToggle();
   setupButtons();
   startDataSync();
+
+  // Listen for tab changes and reload position when tab becomes active
+  document.addEventListener("visibilitychange", async () => {
+    if (!document.hidden) {
+      console.log("Tab became visible, reloading position...");
+      await loadPosition();
+    }
+  });
 }
 
 async function loadPosition() {
   try {
-    const result = await sendMessageToBackground({
-      action: "getStorage",
-      keys: ["widgetPosition"],
-    });
+    const currentTabId = await getCurrentTabId();
+    const positionKey = getTabPositionKey(currentTabId);
 
-    if (result.success && result.data.widgetPosition) {
-      const { x, y } = result.data.widgetPosition;
-      widget.style.left = `${x}px`;
-      widget.style.top = `${y}px`;
-      widget.style.right = "auto";
-      xOffset = x;
-      yOffset = y;
+    // Try to get tab-specific position from localStorage first
+    let savedPosition = null;
+    try {
+      const localStorageData = localStorage.getItem(positionKey);
+      if (localStorageData) {
+        savedPosition = JSON.parse(localStorageData);
+      }
+    } catch (e) {
+      console.log("Could not read from localStorage:", e.message);
     }
+
+    // If no localStorage data, fallback to extension storage
+    if (!savedPosition) {
+      const result = await sendMessageToBackground({
+        action: "getStorage",
+        keys: [positionKey],
+      });
+
+      if (result.success && result.data[positionKey]) {
+        savedPosition = result.data[positionKey];
+      }
+    }
+
+    if (
+      savedPosition &&
+      savedPosition.x !== undefined &&
+      savedPosition.y !== undefined
+    ) {
+      const { x, y } = savedPosition;
+      // Check if saved position is valid (not 0,0 which indicates an invalid state)
+      if (x > 0 || y > 0) {
+        widget.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        widget.style.left = "0";
+        widget.style.top = "0";
+        widget.style.right = "auto";
+        xOffset = x;
+        yOffset = y;
+        console.log(`Loaded position for tab ${currentTabId}:`, { x, y });
+        return;
+      }
+    }
+
+    // No valid saved position, use default position (95svw, 20svh)
+    const defaultX = window.innerWidth * 0.95;
+    const defaultY = window.innerHeight * 0.2;
+    widget.style.transform = `translate3d(${defaultX}px, ${defaultY}px, 0)`;
+    widget.style.left = "0";
+    widget.style.top = "0";
+    widget.style.right = "auto";
+    xOffset = defaultX;
+    yOffset = defaultY;
+    console.log(`Using default position for tab ${currentTabId}:`, {
+      x: defaultX,
+      y: defaultY,
+    });
   } catch (error) {
     console.log("Could not load position:", error.message);
+    // Set default position on error (95svw, 20svh)
+    const defaultX = window.innerWidth * 0.95;
+    const defaultY = window.innerHeight * 0.2;
+    widget.style.transform = `translate3d(${defaultX}px, ${defaultY}px, 0)`;
+    widget.style.left = "0";
+    widget.style.top = "0";
+    widget.style.right = "auto";
+    xOffset = defaultX;
+    yOffset = defaultY;
   }
 }
 
 async function savePosition(x, y) {
   try {
-    await sendMessageToBackground({
-      action: "setStorage",
-      data: { widgetPosition: { x, y } },
-    });
+    const currentTabId = await getCurrentTabId();
+    const positionKey = getTabPositionKey(currentTabId);
+    const positionData = { x, y, timestamp: Date.now() };
+
+    // Save to localStorage for faster access
+    try {
+      localStorage.setItem(positionKey, JSON.stringify(positionData));
+      console.log(
+        `Saved position to localStorage for tab ${currentTabId}:`,
+        positionData
+      );
+    } catch (e) {
+      console.log("Could not save to localStorage:", e.message);
+    }
+
+    // Also save to extension storage as backup
+    try {
+      await sendMessageToBackground({
+        action: "setStorage",
+        data: { [positionKey]: positionData },
+      });
+      console.log(
+        `Saved position to extension storage for tab ${currentTabId}:`,
+        positionData
+      );
+    } catch (e) {
+      console.log("Could not save to extension storage:", e.message);
+    }
   } catch (error) {
     console.log("Could not save position:", error.message);
   }
 }
 
 function setupDragAndDrop() {
-  if (widgetHeader) widgetHeader.addEventListener("mousedown", dragStart);
+  if (widgetHeader) {
+    widgetHeader.style.cursor = "move";
+    widgetHeader.addEventListener("mousedown", dragStart);
+    widgetHeader.addEventListener("touchstart", dragStart, { passive: false });
+  }
+
   document.addEventListener("mousemove", drag);
   document.addEventListener("mouseup", dragEnd);
-
-  if (widgetHeader) widgetHeader.addEventListener("touchstart", dragStart);
-  document.addEventListener("touchmove", drag);
+  document.addEventListener("touchmove", drag, { passive: false });
   document.addEventListener("touchend", dragEnd);
 }
 
@@ -127,6 +268,8 @@ function dragStart(e) {
   if (e.target === toggleBtn || e.target.closest(".toggle-btn")) {
     return;
   }
+
+  e.preventDefault();
 
   if (e.type === "touchstart") {
     initialX = e.touches[0].clientX - xOffset;
@@ -138,12 +281,21 @@ function dragStart(e) {
 
   isDragging = true;
   widget.style.cursor = "grabbing";
+  widget.style.transition = "none";
+  widget.style.userSelect = "none";
+  widgetHeader.style.cursor = "grabbing";
 }
 
 function drag(e) {
-  if (isDragging) {
-    e.preventDefault();
+  if (!isDragging) return;
 
+  e.preventDefault();
+
+  if (dragAnimationFrame) {
+    cancelAnimationFrame(dragAnimationFrame);
+  }
+
+  dragAnimationFrame = requestAnimationFrame(() => {
     if (e.type === "touchmove") {
       currentX = e.touches[0].clientX - initialX;
       currentY = e.touches[0].clientY - initialY;
@@ -152,31 +304,73 @@ function drag(e) {
       currentY = e.clientY - initialY;
     }
 
-    xOffset = currentX;
-    yOffset = currentY;
-
     const maxX = window.innerWidth - widget.offsetWidth;
     const maxY = window.innerHeight - widget.offsetHeight;
 
+    // Edge snapping
+    const snapThreshold = 20;
+
+    // Snap to left edge
+    if (currentX < snapThreshold) {
+      xOffset = 0;
+    }
+    // Snap to right edge
+    else if (currentX > maxX - snapThreshold) {
+      xOffset = maxX;
+    } else {
+      xOffset = currentX;
+    }
+
+    // Snap to top edge
+    if (currentY < snapThreshold) {
+      yOffset = 0;
+    }
+    // Snap to bottom edge
+    else if (currentY > maxY - snapThreshold) {
+      yOffset = maxY;
+    } else {
+      yOffset = currentY;
+    }
+
+    // Ensure within bounds
     xOffset = Math.max(0, Math.min(xOffset, maxX));
     yOffset = Math.max(0, Math.min(yOffset, maxY));
 
     setTranslate(xOffset, yOffset, widget);
-  }
+  });
 }
 
 function dragEnd(e) {
-  if (isDragging) {
-    isDragging = false;
-    widget.style.cursor = "move";
+  if (!isDragging) return;
 
-    savePosition(xOffset, yOffset);
+  isDragging = false;
+
+  if (dragAnimationFrame) {
+    cancelAnimationFrame(dragAnimationFrame);
+    dragAnimationFrame = null;
   }
+
+  // Add smooth transition for final position
+  widget.style.transition = "transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)";
+
+  widget.style.cursor = "";
+  widget.style.userSelect = "";
+  widgetHeader.style.cursor = "move";
+
+  // Remove transition after animation completes
+  setTimeout(() => {
+    if (widget) {
+      widget.style.transition = "";
+    }
+  }, 200);
+
+  savePosition(xOffset, yOffset);
 }
 
 function setTranslate(xPos, yPos, el) {
-  el.style.left = `${xPos}px`;
-  el.style.top = `${yPos}px`;
+  el.style.transform = `translate3d(${xPos}px, ${yPos}px, 0)`;
+  el.style.left = "0";
+  el.style.top = "0";
   el.style.right = "auto";
 }
 
@@ -185,8 +379,8 @@ function setupToggle() {
     toggleBtn.addEventListener("click", () => {
       widgetContent.classList.toggle("collapsed");
       toggleBtn.textContent = widgetContent.classList.contains("collapsed")
-        ? "+"
-        : "−";
+        ? "Show"
+        : "Hide";
     });
   }
 }
@@ -194,12 +388,32 @@ function setupToggle() {
 async function startDataSync() {
   updateMetrics();
   updateInterval = setInterval(updateMetrics, 2000);
+
+  // Update immediately when tab becomes visible/active
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      updateMetrics();
+    }
+  });
+
+  // Update when window gains focus
+  window.addEventListener("focus", () => {
+    updateMetrics();
+  });
 }
 
 async function updateMetrics() {
   try {
+    // First get the current active tab
+    const tabInfoResponse = await sendMessageToBackground({
+      action: "getCurrentTabInfo",
+    });
+
+    const currentTabId = tabInfoResponse?.data?.tabId;
+
     const healthResponse = await sendMessageToBackground({
       action: "getHealthStatus",
+      tabId: currentTabId,
     });
 
     if (healthResponse && healthResponse.success) {
@@ -207,12 +421,18 @@ async function updateMetrics() {
       updateProviderInfo(healthResponse.data);
     }
 
+    // Get tab-specific stats for the current tab
     const statsResponse = await sendMessageToBackground({
       action: "getConversationStats",
+      tabId: currentTabId,
     });
 
     if (statsResponse && statsResponse.success) {
       updateSessionStats(statsResponse.data);
+
+      // Show whether we have tab-specific or global stats
+      const statsSource = statsResponse.data.isTabSpecific ? "Tab" : "Global";
+      console.log(`${statsSource} stats:`, statsResponse.data);
     }
   } catch (error) {
     console.error("Failed to update metrics:", error);
@@ -617,10 +837,6 @@ async function injectPromptToPage(promptText) {
           element.id === "ask-input" ||
           element.getAttribute("data-lexical-editor") === "true"
         ) {
-          console.log(
-            "📝 Detected Lexical editor in sidebar, using native clipboard"
-          );
-
           // Focus to activate the editor
           element.focus();
 
@@ -635,41 +851,9 @@ async function injectPromptToPage(promptText) {
           sel.removeAllRanges();
           sel.addRange(range);
 
-          // Use native Clipboard API
-          // try {
-          //   // Write to clipboard
-          //   await navigator.clipboard.writeText(promptText);
-
-          //   // Wait for clipboard
-          //   await new Promise((resolve) => setTimeout(resolve, 20));
-
-          //   // Create paste event with clipboardData
-          //   const pasteEvent = new ClipboardEvent("paste", {
-          //     bubbles: true,
-          //     cancelable: true,
-          //     clipboardData: new DataTransfer(),
-          //   });
-
-          //   // Set clipboardData manually
-          //   Object.defineProperty(pasteEvent, "clipboardData", {
-          //     value: {
-          //       getData: (type) => (type === "text/plain" ? promptText : ""),
-          //       types: ["text/plain"],
-          //       items: [],
-          //     },
-          //   });
-
-          //   element.dispatchEvent(pasteEvent);
-          // } catch (err) {
-          //   console.warn("Clipboard API failed, trying execCommand:", err);
-          //   document.execCommand("insertText", false, promptText);
-          // }
-
           await new Promise((resolve) => setTimeout(resolve, 50));
-          // Use paste event for both clearing and inserting
-          // Lexical handles paste events more reliably than execCommand
+
           const dataTransfer = new DataTransfer();
-          // dataTransfer.setData("text/html", value);
           dataTransfer.setData("text/plain", promptText);
 
           await new Promise((resolve) => setTimeout(resolve, 50));
