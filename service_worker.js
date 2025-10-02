@@ -268,7 +268,7 @@ async function handleMessage(request, sender, sendResponse) {
               tabId: requestTabId,
             };
           }
-          console.log("Service worker: Tab stats for", requestTabId, stats);
+
           sendResponse({ success: true, data: stats });
         } else if (request.fromUrl) {
           // Try to find tab by URL
@@ -524,7 +524,6 @@ async function handleMessage(request, sender, sendResponse) {
             lastUpdated: Date.now(),
           };
 
-          console.log("Storing tab stats:", tabId, statsData);
           tabStats.set(tabId, statsData);
         } else {
           console.log("No tab ID available for stats update");

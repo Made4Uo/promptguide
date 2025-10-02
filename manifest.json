@@ -52,7 +52,9 @@
         "sidebar.js",
         "lib/platformSelectors.js",
         "lib/buttonInjector.js",
-        "lib/messageTracker.js"
+        "lib/messageTracker.js",
+        "lib/messageTrackerFallback.js",
+        "lib/tokenizer.js"
       ],
       "matches": [
         "https://chat.openai.com/*",
@@ -69,7 +71,8 @@
         "https://you.com/*",
         "https://chat.mistral.ai/*",
         "https://app.forefront.ai/*",
-        "https://labs.perplexity.ai/*"
+        "https://labs.perplexity.ai/*",
+        "https://chat.deepseek.com/*"
       ]
     }
   ],

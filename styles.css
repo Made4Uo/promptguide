@@ -28,7 +28,7 @@ body {
 
 header {
   padding: calc(var(--spacing) / 2) var(--spacing);
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #de6f3d 0%, #cc3f47 50%, #880088 100%);
   color: white;
 }
 
@@ -64,7 +64,7 @@ header h1 {
 }
 
 .prompt-section {
-  padding: 16px;
+  padding: 16px 16px 0;
 }
 
 .prompt-section h2 {
@@ -75,12 +75,13 @@ header h1 {
   font-size: 14px;
 }
 
-.prompt-section ul {
-  margin: 0.5rem 1rem;
+.prompt-section ul,
+.prompt-section-content {
+  margin: 0.3rem 0.75rem;
 }
 
-.prompt-section-content {
-  margin: 0.5rem 1rem;
+.prompt-section-content:last-child {
+  margin-bottom: 1rem;
 }
 
 /* ====== */
@@ -336,12 +337,12 @@ footer {
 }
 
 footer a {
-  color: #667eea;
+  color: #de6f3d;
   text-decoration: none;
 }
 
 footer a:hover {
-  text-decoration: underline;
+  color: #cc3f47;
 }
 
 .error {

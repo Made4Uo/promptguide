@@ -5,12 +5,12 @@ let contextInvalidated = false;
 function handleContextInvalidation() {
   if (contextInvalidated) return; // Only show once
   contextInvalidated = true;
-  
+
   // Hide the sidebar if it exists
   if (shadowHost) {
     shadowHost.style.display = "none";
   }
-  
+
   // Create a notification banner
   const banner = document.createElement("div");
   banner.style.cssText = `
@@ -41,9 +41,9 @@ function handleContextInvalidation() {
       font-weight: bold;
     ">Refresh Now</button>
   `;
-  
+
   document.body.appendChild(banner);
-  
+
   // Auto-remove after 10 seconds
   setTimeout(() => {
     if (banner.parentNode) {
@@ -99,7 +99,19 @@ function startMessageTracking() {
     console.log("Message tracker loaded");
   };
   script.onerror = (err) => {
-    console.error("Failed to load message tracker:", err);
+    console.warn("Primary message tracker failed, trying fallback:", err);
+
+    // Try fallback version
+    const fallbackScript = document.createElement("script");
+    fallbackScript.src = chrome.runtime.getURL("lib/messageTrackerFallback.js");
+    fallbackScript.type = "module";
+    fallbackScript.onload = () => {
+      console.log("Fallback message tracker loaded");
+    };
+    fallbackScript.onerror = (fallbackErr) => {
+      console.error("Both message trackers failed:", fallbackErr);
+    };
+    document.head.appendChild(fallbackScript);
   };
   document.head.appendChild(script);
 }
@@ -130,19 +142,22 @@ window.addEventListener("message", async (event) => {
           {
             source: "prompt-guide-content",
             responseId: event.data.requestId,
-            response: { success: false, error: "Extension context invalidated. Please refresh the page." },
+            response: {
+              success: false,
+              error: "Extension context invalidated. Please refresh the page.",
+            },
           },
           "*"
         );
         handleContextInvalidation();
         return;
       }
-      
+
       // Add the current tab's URL to help identify it
       const payload = {
         ...event.data.payload,
         fromUrl: window.location.href,
-        fromHostname: window.location.hostname
+        fromHostname: window.location.hostname,
       };
       const response = await chrome.runtime.sendMessage(payload);
       window.postMessage(
@@ -160,7 +175,10 @@ window.addEventListener("message", async (event) => {
           {
             source: "prompt-guide-content",
             responseId: event.data.requestId,
-            response: { success: false, error: "Extension was reloaded. Please refresh the page." },
+            response: {
+              success: false,
+              error: "Extension was reloaded. Please refresh the page.",
+            },
           },
           "*"
         );
@@ -186,12 +204,29 @@ window.addEventListener("message", async (event) => {
         console.log("Extension context invalidated, skipping message");
         return;
       }
-      
+
+      // Special handling for conversation change events
+      if (event.data.action === "conversationChanged") {
+        console.log(
+          "🔄 Content: Conversation changed, notifying sidebar and service worker"
+        );
+
+        // Notify sidebar directly via postMessage
+        window.postMessage(
+          {
+            source: "prompt-guide-content",
+            action: "conversationChanged",
+            data: event.data.data,
+          },
+          "*"
+        );
+      }
+
       const response = await chrome.runtime.sendMessage({
         action: event.data.action,
         data: event.data.data,
         fromUrl: window.location.href,
-        fromHostname: window.location.hostname
+        fromHostname: window.location.hostname,
       });
     } catch (error) {
       // Check if this is a context invalidation error

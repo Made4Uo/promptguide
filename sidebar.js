@@ -56,11 +56,22 @@ function sendMessageToBackground(payload) {
 }
 
 window.addEventListener("message", (event) => {
-  if (event.data.source === "prompt-guide-content" && event.data.responseId) {
-    const pending = pendingRequests.get(event.data.responseId);
-    if (pending) {
-      pendingRequests.delete(event.data.responseId);
-      pending.resolve(event.data.response);
+  if (event.data.source === "prompt-guide-content") {
+    // Handle response with responseId
+    if (event.data.responseId) {
+      const pending = pendingRequests.get(event.data.responseId);
+      if (pending) {
+        pendingRequests.delete(event.data.responseId);
+        pending.resolve(event.data.response);
+      }
+    }
+
+    // Handle conversation change event
+    if (event.data.type === "conversationChanged") {
+      console.log(
+        "🔄 Sidebar detected conversation change, updating metrics immediately"
+      );
+      updateMetrics();
     }
   }
 });
@@ -615,7 +626,8 @@ function updateSessionStats(stats) {
 
   if (sessionMessages)
     sessionMessages.textContent = stats.conversationLength || 0;
-  if (sessionTokens) sessionTokens.textContent = stats.totalTokens || 0;
+  if (sessionTokens)
+    sessionTokens.textContent = Math.round(stats.totalTokens) || 0;
 }
 
 function updateProviderInfo(healthData) {
