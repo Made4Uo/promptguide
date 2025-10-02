@@ -27,39 +27,28 @@ async function initialize() {
   summarizer = new Summarizer(providerManager, healthTracker);
 }
 
-chrome.runtime.onInstalled.addListener(async () => {
-  console.log("🔧 SERVICE WORKER INSTALLED");
-  await initialize();
-  await chrome.storage.sync.set({
-    detectHallucinations: true,
-    selfConsistencyCheck: false,
-    crossProviderCheck: false,
-    requireCitations: false,
-    enhanceClarity: true,
-  });
+chrome.runtime.onInstalled.addListener(() => {
+  // Extension installed - ready for use
 });
 
-chrome.runtime.onStartup.addListener(async () => {
-  console.log("🌟 SERVICE WORKER STARTUP");
-  await initialize();
+chrome.runtime.onStartup.addListener(() => {
+  // Service worker started
 });
 
 // Clean up tab stats when tabs are closed
 chrome.tabs.onRemoved.addListener((tabId) => {
   if (tabStats.has(tabId)) {
     tabStats.delete(tabId);
-    console.log("Cleaned up stats for closed tab:", tabId);
   }
 
   // Also clean up conversation history for the closed tab
   if (summarizer && summarizer.clearTabHistory(tabId)) {
-    console.log("Cleaned up conversation history for closed tab:", tabId);
+    // History cleared
   }
 });
 
 // Track when user switches tabs
 chrome.tabs.onActivated.addListener((activeInfo) => {
-  console.log("Tab activated:", activeInfo.tabId);
   // The sidebar will automatically query for the new active tab's stats
 });
 
@@ -104,11 +93,7 @@ async function getSavedPrompts(limit = 50) {
 }
 
 async function handleMessage(request, sender, sendResponse) {
-  console.log("🚀 SERVICE WORKER RECEIVED MESSAGE:", request.action, {
-    hasTabId: !!sender.tab?.id,
-    fromUrl: request.fromUrl,
-    requestTabId: request.tabId,
-  });
+  // Handle incoming message from content script
   try {
     if (!providerManager) {
       await initialize();
@@ -508,6 +493,9 @@ async function handleMessage(request, sender, sendResponse) {
           } else if (hostname.includes("copilot.microsoft.com")) {
             provider = "Microsoft";
             model = "Copilot";
+          } else if (hostname.includes("deepseek.com")) {
+            provider = "Deepseek";
+            model = "Deepseek";
           } else if (hostname.includes("poe.com")) {
             provider = "Poe";
             model = "Poe";

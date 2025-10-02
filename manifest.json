@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Prompt Guide",
   "version": "1.0.0",
-  "description": "Enhance prompts, track session health, detect hallucinations, and summarize conversations with Chrome AI or fallback providers",
+  "description": "Companion for enhanced prompting, hallucination detection, and session health monitoring across ChatGPT, Claude, Gemini,and more.",
   "permissions": ["storage", "activeTab"],
   "optional_permissions": [],
   "host_permissions": [],
@@ -13,9 +13,9 @@
   "action": {
     "default_popup": "popup.html",
     "default_icon": {
-      "16": "assets/icons/icon16.jpg",
-      "48": "assets/icons/icon48.jpg",
-      "128": "assets/icons/icon128.jpg"
+      "16": "assets/icons/icon16.png",
+      "48": "assets/icons/icon48.png",
+      "128": "assets/icons/icon128.png"
     }
   },
   "options_page": "options.html",
@@ -54,7 +54,8 @@
         "lib/buttonInjector.js",
         "lib/messageTracker.js",
         "lib/messageTrackerFallback.js",
-        "lib/tokenizer.js"
+        "lib/tokenizer.js",
+        "lib/logger.js"
       ],
       "matches": [
         "https://chat.openai.com/*",
@@ -77,9 +78,9 @@
     }
   ],
   "icons": {
-    "16": "assets/icons/icon16.jpg",
-    "48": "assets/icons/icon48.jpg",
-    "128": "assets/icons/icon128.jpg"
+    "16": "assets/icons/icon16.png",
+    "48": "assets/icons/icon48.png",
+    "128": "assets/icons/icon128.png"
   },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"

@@ -37,15 +37,12 @@ function displayPrompts(prompts) {
       </div>
       <div class="prompt-text">${escapeHtml(prompt.prompt)}</div>
       <div class="prompt-actions">
-        <button class="prompt-btn copy" onclick="copyPrompt('${
+        <button class="prompt-btn copy" data-action="copy" data-id="${
           prompt.id
-        }')">📋 Copy</button>
-        <button class="prompt-btn copy" onclick="usePrompt('${
+        }">Copy</button>
+        <button class="prompt-btn delete" data-action="delete" data-id="${
           prompt.id
-        }')">📋 Use</button>
-        <button class="prompt-btn delete" onclick="deletePrompt('${
-          prompt.id
-        }')">🗑️ Delete</button>
+        }">Delete</button>
       </div>
     </div>
   `
@@ -89,11 +86,19 @@ window.deletePrompt = async function (id) {
   if (!confirm("Are you sure you want to delete this prompt?")) return;
 
   try {
-    const result = await chrome.storage.local.get(["savedPrompts"]);
-    const savedPrompts = result.savedPrompts || [];
+    // Use service worker message passing for consistency
+    const result = await chrome.runtime.sendMessage({
+      action: "getStorage",
+      keys: ["savedPrompts"],
+    });
+
+    const savedPrompts = result.data?.savedPrompts || [];
     const filtered = savedPrompts.filter((p) => p.id != id);
 
-    await chrome.storage.local.set({ savedPrompts: filtered });
+    await chrome.runtime.sendMessage({
+      action: "setStorage",
+      data: { savedPrompts: filtered },
+    });
 
     allPrompts = filtered;
     displayPrompts(allPrompts);
@@ -103,6 +108,33 @@ window.deletePrompt = async function (id) {
     showNotification("❌ Failed to delete", "error");
   }
 };
+
+// Add event delegation for button clicks
+document.addEventListener("DOMContentLoaded", function () {
+  const promptsList = document.getElementById("promptsList");
+
+  promptsList.addEventListener("click", function (e) {
+    if (e.target.classList.contains("prompt-btn")) {
+      const action = e.target.getAttribute("data-action");
+      const id = e.target.getAttribute("data-id");
+
+      switch (action) {
+        case "copy":
+          copyPrompt(id);
+          break;
+        case "use":
+          usePrompt(id);
+          break;
+        case "delete":
+          deletePrompt(id);
+          break;
+      }
+    }
+  });
+
+  // Load prompts when page is ready
+  loadPrompts();
+});
 
 function showNotification(message, type = "success") {
   const notification = document.createElement("div");
@@ -136,5 +168,3 @@ document.getElementById("searchInput").addEventListener("input", (e) => {
   );
   displayPrompts(filtered);
 });
-
-loadPrompts();

@@ -1,155 +1,751 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Prompt Guide Settings</title>
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <div class="options-container">
-    <header>
-      <h1>Prompt Guide Settings</h1>
-    </header>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prompt Guide Settings</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      :root {
+        --primary-gradient: linear-gradient(
+          135deg,
+          #de6f3d 0%,
+          #cc3f47 50%,
+          #880088 100%
+        );
+        --bg-dark: #1e1e1e;
+        --text-light: #f5f5f7;
+        --text-gray: #a7a7a7;
+        --border-gradient: linear-gradient(
+          15deg,
+          #880088,
+          #aa2068,
+          #cc3f47,
+          #de6f3d,
+          #f09f33,
+          #de6f3d,
+          #cc3f47,
+          #aa2068,
+          #880088
+        );
+        --success: #10b981;
+        --warning: #f59e0b;
+        --error: #ef4444;
+      }
 
-    <section class="settings-section">
-      <h2>Provider Selection</h2>
-      <p class="help-text">Select your preferred AI provider. Chrome built-in APIs will be used when available.</p>
-      
-      <div id="capabilityStatus" class="capability-status"></div>
+      body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
 
-      <div class="form-group">
-        <label for="providerSelect">Active Provider:</label>
-        <select id="providerSelect">
-          <option value="chrome-builtin">Chrome Built-in (Auto-detect)</option>
-          <option value="google">Google Generative AI</option>
-          <option value="anthropic">Anthropic Claude</option>
-          <option value="openai">OpenAI</option>
-        </select>
+      .options-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        border-radius: 16px;
+        overflow: hidden;
+      }
+
+      header {
+        background: var(--primary-gradient);
+        color: white;
+        padding: 2rem;
+        text-align: center;
+        position: relative;
+      }
+
+      header::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        opacity: 0.3;
+      }
+
+      header h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin: 0;
+        position: relative;
+        z-index: 1;
+      }
+
+      .header-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        margin-top: 0.5rem;
+        position: relative;
+        z-index: 1;
+      }
+
+      .settings-section {
+        padding: 2rem;
+        border-bottom: 1px solid #f0f0f0;
+      }
+
+      .settings-section:last-of-type {
+        border-bottom: none;
+      }
+
+      .settings-section h2 {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: #2d3748;
+      }
+
+      .chrome-ai-section {
+        background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+        border: 2px solid transparent;
+        border-image: var(--border-gradient) 1;
+        margin: 0;
+      }
+
+      .chrome-ai-info {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      }
+
+      .activation-steps {
+        margin-top: 1.5rem;
+      }
+
+      .activation-steps h3 {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: #4a5568;
+      }
+
+      .step-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      .step {
+        display: flex;
+        gap: 1rem;
+      }
+
+      .step-number {
+        background: var(--primary-gradient);
+        color: white;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        flex-shrink: 0;
+      }
+
+      .step-content strong {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #2d3748;
+      }
+
+      .step-content code {
+        background: #1a202c;
+        color: #68d391;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-family: "Monaco", "Menlo", monospace;
+        font-size: 0.9rem;
+        display: inline-block;
+        margin: 0.25rem 0;
+      }
+
+      .step-content .note {
+        color: #718096;
+        font-style: italic;
+        margin-top: 0.5rem;
+      }
+
+      .chrome-requirements,
+      .troubleshooting {
+        margin-top: 1.5rem;
+        padding: 1rem;
+        background: white;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+      }
+
+      .chrome-requirements h4,
+      .troubleshooting h4 {
+        margin-bottom: 0.75rem;
+        color: #4a5568;
+      }
+
+      .chrome-requirements ul {
+        margin: 0;
+        padding-left: 1.5rem;
+      }
+
+      .chrome-requirements li {
+        margin-bottom: 0.25rem;
+      }
+
+      .troubleshooting details {
+        cursor: pointer;
+      }
+
+      .troubleshooting summary {
+        font-weight: 500;
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+      }
+
+      .troubleshooting ul {
+        margin: 0.5rem 0 0 0;
+        padding-left: 1.5rem;
+      }
+
+      .api-keys-info {
+        margin-bottom: 1.5rem;
+      }
+
+      .security-note {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.75rem;
+        padding: 0.75rem;
+        background: #f0fff4;
+        border: 1px solid #9ae6b4;
+        border-radius: 6px;
+        color: #22543d;
+        font-size: 0.9rem;
+      }
+
+      .security-icon {
+        font-size: 1.2rem;
+      }
+
+      .form-container {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: space-around;
+      }
+
+      .form-group {
+        margin-bottom: 1.5rem;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: #4a5568;
+        max-width: max-content;
+      }
+
+      .provider-icon {
+        margin-right: 0.5rem;
+      }
+
+      .modern-input,
+      .modern-select {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 2px solid #de6f3d;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.2s;
+        background: white;
+      }
+
+      .modern-input:focus,
+      .modern-select:focus {
+        outline: none;
+        border-color: #de6f3d;
+        box-shadow: 0 0 0 3px rgba(222, 111, 61, 0.1);
+        max-width: max-content;
+      }
+
+      .checkbox-label {
+        display: flex !important;
+        align-items: center;
+        gap: 0.75rem;
+        cursor: pointer;
+        font-weight: 400 !important;
+      }
+
+      .checkbox-label input[type="checkbox"] {
+        display: none;
+      }
+
+      .checkmark {
+        width: 20px;
+        height: 20px;
+        background: #e2e8f0;
+        border-radius: 4px;
+        position: relative;
+        transition: all 0.2s;
+      }
+
+      .checkbox-label input[type="checkbox"]:checked + .checkmark {
+        background: var(--primary-gradient);
+      }
+
+      .checkbox-label input[type="checkbox"]:checked + .checkmark::after {
+        content: "✓";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: white;
+        font-size: 14px;
+        font-weight: bold;
+      }
+
+      .help-link {
+        color: #de6f3d;
+        text-decoration: none;
+        font-weight: 500;
+      }
+
+      .help-link:hover {
+        text-decoration: underline;
+      }
+
+      .modern-btn,
+      .modern-btn-primary {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .modern-btn {
+        background: #f7fafc;
+        color: #4a5568;
+        border: 2px solid #e2e8f0;
+      }
+
+      .modern-btn:hover {
+        background: #edf2f7;
+        border-color: #cbd5e0;
+      }
+
+      .modern-btn-primary {
+        background: var(--primary-gradient);
+        color: white;
+        font-size: 1.1rem;
+        padding: 1rem 2rem;
+        width: 100%;
+        justify-content: center;
+      }
+
+      .modern-btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 25px rgba(222, 111, 61, 0.3);
+      }
+
+      .button-group {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .save-section {
+        padding: 2rem;
+      }
+
+      .save-status {
+        display: block;
+        text-align: center;
+        margin-top: 1rem;
+        font-weight: 500;
+      }
+
+      @media (max-width: 768px) {
+        .options-container {
+          margin: 10px;
+          border-radius: 12px;
+        }
+
+        .settings-section {
+          padding: 1.5rem;
+        }
+
+        header {
+          padding: 1.5rem;
+        }
+
+        header h1 {
+          font-size: 1.5rem;
+        }
+
+        .step {
+          flex-direction: column;
+          gap: 0.75rem;
+        }
+
+        .step-number {
+          align-self: flex-start;
+        }
+
+        .button-group {
+          flex-direction: column;
+        }
+
+        .modern-btn {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="options-container">
+      <header>
+        <h1>Prompt Guide Settings</h1>
+        <div class="header-subtitle">
+          Advanced AI Enhancement & Health Monitoring
+        </div>
+      </header>
+
+      <div class="chrome-ai-section">
+        <section class="settings-section">
+          <h2>Chrome Built-in AI Setup</h2>
+          <div class="chrome-ai-info">
+            <p class="help-text">
+              Chrome's built-in AI (Gemini Nano) provides fast, private, and
+              free AI processing directly in your browser.
+              <strong>No API keys required!</strong>
+            </p>
+
+            <div class="activation-steps">
+              <h3>Activation Instructions</h3>
+              <div class="step-list">
+                <div class="step">
+                  <div class="step-number">1</div>
+                  <div class="step-content">
+                    <strong>Enable Chrome Flags</strong>
+                    <p>Open Chrome and navigate to:</p>
+                    <code>chrome://flags/#prompt-api-for-gemini-nano</code>
+                    <p>Set this flag to <strong>"Enabled"</strong></p>
+                  </div>
+                </div>
+
+                <div class="step">
+                  <div class="step-number">2</div>
+                  <div class="step-content">
+                    <strong>Enable Optimization Guide</strong>
+                    <p>Navigate to:</p>
+                    <code
+                      >chrome://flags/#optimization-guide-on-device-model</code
+                    >
+                    <p>
+                      Set this flag to
+                      <strong>"Enabled BypassPerfRequirement"</strong>
+                    </p>
+                  </div>
+                </div>
+
+                <div class="step">
+                  <div class="step-number">3</div>
+                  <div class="step-content">
+                    <strong>Restart Chrome</strong>
+                    <p>
+                      Close and reopen Chrome completely for the changes to take
+                      effect.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="step">
+                  <div class="step-number">4</div>
+                  <div class="step-content">
+                    <strong>Download AI Model</strong>
+                    <p>
+                      Visit any AI chat site (ChatGPT, Claude, etc.) and the
+                      model will automatically download.
+                    </p>
+                    <p class="note">
+                      ⏳ First download may take a few minutes depending on your
+                      connection.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chrome-requirements">
+            <h4>✅ Requirements</h4>
+            <ul>
+              <li>Chrome version 127 or later</li>
+              <li>At least 4GB available storage</li>
+              <li>Desktop version (Windows, Mac, Linux)</li>
+            </ul>
+          </div>
+
+          <div class="troubleshooting">
+            <h4>🔧 Troubleshooting</h4>
+            <details>
+              <summary>AI not working after setup?</summary>
+              <ul>
+                <li>Check that both flags are enabled correctly</li>
+                <li>Ensure you've restarted Chrome completely</li>
+                <li>
+                  Try visiting <code>chrome://components/</code> and check for
+                  "Optimization Guide On Device Model"
+                </li>
+                <li>Clear browser cache and try again</li>
+              </ul>
+            </details>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h2>Provider Selection</h2>
+          <p class="help-text">
+            Select your preferred AI provider. Chrome built-in AI is recommended
+            for privacy and speed when available.
+          </p>
+
+          <div id="capabilityStatus" class="capability-status"></div>
+
+          <div class="form-group">
+            <label for="providerSelect">Active Provider:</label>
+            <select id="providerSelect" class="modern-select">
+              <option value="chrome-builtin">
+                Chrome Built-in (Recommended)
+              </option>
+              <option value="google">Google Generative AI</option>
+              <option value="anthropic">Anthropic Claude</option>
+              <option value="openai">OpenAI</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h2>API Keys</h2>
+          <div class="api-keys-info">
+            <p class="help-text">
+              API keys are stored securely in Chrome sync storage and never
+              logged.
+              <strong>Only needed if Chrome built-in AI is unavailable.</strong>
+            </p>
+            <div class="security-note">
+              <span class="security-icon">🔒</span>
+              <span>Your keys are encrypted and never leave your browser</span>
+            </div>
+          </div>
+
+          <div class="form-container">
+            <div class="form-group">
+              <label for="googleApiKey"> Google AI Studio API Key: </label>
+              <input
+                type="password"
+                id="googleApiKey"
+                class="modern-input"
+                placeholder="Enter Google API key"
+              />
+              <small
+                >Get your key at
+                <a
+                  href="https://makersuite.google.com/app/apikey"
+                  target="_blank"
+                  class="help-link"
+                  >Google AI Studio ↗</a
+                ></small
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="anthropicApiKey"> Anthropic Claude API Key: </label>
+              <input
+                type="password"
+                id="anthropicApiKey"
+                class="modern-input"
+                placeholder="Enter Claude API key"
+              />
+              <small
+                >Get your key at
+                <a
+                  href="https://console.anthropic.com/"
+                  target="_blank"
+                  class="help-link"
+                  >Anthropic Console ↗</a
+                ></small
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="openaiApiKey"> OpenAI API Key: </label>
+              <input
+                type="password"
+                id="openaiApiKey"
+                class="modern-input"
+                placeholder="Enter OpenAI API key"
+              />
+              <small
+                >Get your key at
+                <a
+                  href="https://platform.openai.com/api-keys"
+                  target="_blank"
+                  class="help-link"
+                  >OpenAI Platform ↗</a
+                ></small
+              >
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h2>Hallucination Detection</h2>
+          <p class="help-text">
+            Advanced AI safety features to detect and prevent hallucinations.
+          </p>
+
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="detectHallucinations" checked />
+              <span class="checkmark"></span>
+              Enable Hallucination Detection
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="selfConsistencyCheck" />
+              <span class="checkmark"></span>
+              Self-Consistency Check (Multiple generations)
+            </label>
+            <small
+              >Generates response multiple times to check consistency. Uses more
+              tokens.</small
+            >
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="crossProviderCheck" />
+              <span class="checkmark"></span>
+              Cross-Provider Verification
+            </label>
+            <small
+              >Verifies response with alternative provider. Requires multiple
+              API keys.</small
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="nWay">Self-Consistency Attempts:</label>
+            <input
+              type="number"
+              id="nWay"
+              class="modern-input"
+              min="2"
+              max="5"
+              value="3"
+            />
+            <small>Number of generations for consistency check (2-5)</small>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h2>Prompt Enhancement</h2>
+          <p class="help-text">
+            Automatically improve your prompts for better AI responses.
+          </p>
+
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="enhanceClarity" checked />
+              <span class="checkmark"></span>
+              Automatically Enhance Prompt Clarity
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="requireCitations" />
+              <span class="checkmark"></span>
+              Require Citations in Responses
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="requireStructure" />
+              <span class="checkmark"></span>
+              Require Structured Responses
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h2>Display Settings</h2>
+          <p class="help-text">
+            Customize how Prompt Guide appears on AI platforms.
+          </p>
+
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="showSidebar" checked />
+              <span class="checkmark"></span>
+              Show Health Monitor Widget on AI Chat Platforms
+            </label>
+            <small
+              >Display a draggable sidebar widget on ChatGPT, Claude,
+              Perplexity, Gemini, Copilot, and other AI platforms showing
+              real-time health and hallucination metrics</small
+            >
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h2>Saved Prompts</h2>
+          <p class="help-text">Access and manage your saved prompts library.</p>
+
+          <button id="viewPromptsBtn" class="btn btn-secondary modern-btn">
+            📋 View Saved Prompts
+          </button>
+        </section>
+
+        <section class="settings-section">
+          <h2>Privacy & Data</h2>
+          <p class="help-text">
+            This extension stores anonymized health metrics locally. No data is
+            sent to external servers except API calls to your selected provider.
+          </p>
+
+          <div class="button-group">
+            <button id="clearDataBtn" class="btn btn-secondary modern-btn">
+              Clear All Stored Data
+            </button>
+            <button id="exportMetricsBtn" class="btn btn-secondary modern-btn">
+              Export Metrics
+            </button>
+          </div>
+        </section>
       </div>
-    </section>
-
-    <section class="settings-section">
-      <h2>API Keys</h2>
-      <p class="help-text">
-        API keys are stored securely in Chrome sync storage and never logged. 
-        Only enter keys if Chrome built-in APIs are unavailable.
-      </p>
-
-      <div class="form-group">
-        <label for="googleApiKey">Google API Key:</label>
-        <input type="password" id="googleApiKey" placeholder="Enter your Google Generative AI key">
-        <small>Get your key at <a href="https://makersuite.google.com/app/apikey" target="_blank">Google AI Studio</a></small>
+      <div class="save-section">
+        <button id="saveBtn" class="btn btn-primary modern-btn-primary">
+          Save Settings
+        </button>
+        <span id="saveStatus" class="save-status"></span>
       </div>
-
-      <div class="form-group">
-        <label for="anthropicApiKey">Anthropic API Key:</label>
-        <input type="password" id="anthropicApiKey" placeholder="Enter your Claude API key">
-        <small>Get your key at <a href="https://console.anthropic.com/" target="_blank">Anthropic Console</a></small>
-      </div>
-
-      <div class="form-group">
-        <label for="openaiApiKey">OpenAI API Key:</label>
-        <input type="password" id="openaiApiKey" placeholder="Enter your OpenAI API key">
-        <small>Get your key at <a href="https://platform.openai.com/api-keys" target="_blank">OpenAI Platform</a></small>
-      </div>
-    </section>
-
-    <section class="settings-section">
-      <h2>Hallucination Detection</h2>
-      
-      <div class="form-group">
-        <label>
-          <input type="checkbox" id="detectHallucinations" checked>
-          Enable Hallucination Detection
-        </label>
-      </div>
-
-      <div class="form-group">
-        <label>
-          <input type="checkbox" id="selfConsistencyCheck">
-          Self-Consistency Check (Multiple generations)
-        </label>
-        <small>Generates response multiple times to check consistency. Uses more tokens.</small>
-      </div>
-
-      <div class="form-group">
-        <label>
-          <input type="checkbox" id="crossProviderCheck">
-          Cross-Provider Verification
-        </label>
-        <small>Verifies response with alternative provider. Requires multiple API keys.</small>
-      </div>
-
-      <div class="form-group">
-        <label for="nWay">Self-Consistency Attempts:</label>
-        <input type="number" id="nWay" min="2" max="5" value="3">
-        <small>Number of generations for consistency check (2-5)</small>
-      </div>
-    </section>
-
-    <section class="settings-section">
-      <h2>Prompt Enhancement</h2>
-      
-      <div class="form-group">
-        <label>
-          <input type="checkbox" id="enhanceClarity" checked>
-          Automatically Enhance Prompt Clarity
-        </label>
-      </div>
-
-      <div class="form-group">
-        <label>
-          <input type="checkbox" id="requireCitations">
-          Require Citations in Responses
-        </label>
-      </div>
-
-      <div class="form-group">
-        <label>
-          <input type="checkbox" id="requireStructure">
-          Require Structured Responses
-        </label>
-      </div>
-    </section>
-
-    <section class="settings-section">
-      <h2>Display Settings</h2>
-      
-      <div class="form-group">
-        <label>
-          <input type="checkbox" id="showSidebar" checked>
-          Show Health Monitor Widget on AI Chat Platforms
-        </label>
-        <small>Display a draggable sidebar widget on ChatGPT, Claude, Perplexity, Gemini, Copilot, and other AI platforms showing real-time health and hallucination metrics</small>
-      </div>
-    </section>
-
-    <section class="settings-section">
-      <h2>Saved Prompts</h2>
-      <p class="help-text">
-        Access and manage your saved prompts.
-      </p>
-      
-      <button id="viewPromptsBtn" class="btn btn-secondary" onclick="window.open('saved_prompts.html', '_blank')">📋 View Saved Prompts</button>
-    </section>
-
-    <section class="settings-section">
-      <h2>Privacy & Data</h2>
-      <p class="help-text">
-        This extension stores anonymized health metrics locally. No data is sent to external servers except API calls to your selected provider.
-      </p>
-      
-      <button id="clearDataBtn" class="btn btn-secondary">Clear All Stored Data</button>
-      <button id="exportMetricsBtn" class="btn btn-secondary">Export Metrics</button>
-    </section>
-
-    <div class="save-section">
-      <button id="saveBtn" class="btn btn-primary">Save Settings</button>
-      <span id="saveStatus" class="save-status"></span>
     </div>
-  </div>
 
-  <script src="options.js" type="module"></script>
-</body>
+    <script src="options.js" type="module"></script>
+  </body>
 </html>

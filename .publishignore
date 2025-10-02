@@ -1,0 +1,19 @@
+# Files to exclude from extension package
+
+.git/
+.gitignore
+.claude/
+tests/
+jest.config.js
+_.md
+TOKEN_OPTIMIZATION_SUMMARY.md
+MESSAGE_DETECTION_FIX.md
+MESSAGE_TRACKER_FIX.md
+SYSTEM_STATUS_REPORT.md
+SUPPORTED_PLATFORMS.md
+README.md
+package.json
+node_modules/
+.DS_Store
+Thumbs.db
+_.log

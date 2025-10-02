@@ -96,17 +96,17 @@ function startMessageTracking() {
   script.src = chrome.runtime.getURL("lib/messageTracker.js");
   script.type = "module";
   script.onload = () => {
-    console.log("Message tracker loaded");
+    // Message tracker loaded successfully
   };
   script.onerror = (err) => {
-    console.warn("Primary message tracker failed, trying fallback:", err);
+    // Try fallback version if primary fails
 
     // Try fallback version
     const fallbackScript = document.createElement("script");
     fallbackScript.src = chrome.runtime.getURL("lib/messageTrackerFallback.js");
     fallbackScript.type = "module";
     fallbackScript.onload = () => {
-      console.log("Fallback message tracker loaded");
+      // Fallback message tracker loaded successfully
     };
     fallbackScript.onerror = (fallbackErr) => {
       console.error("Both message trackers failed:", fallbackErr);
@@ -201,15 +201,13 @@ window.addEventListener("message", async (event) => {
     try {
       // Check if extension context is still valid
       if (!chrome.runtime?.id) {
-        console.log("Extension context invalidated, skipping message");
+        // Extension context invalidated, skip message
         return;
       }
 
       // Special handling for conversation change events
       if (event.data.action === "conversationChanged") {
-        console.log(
-          "🔄 Content: Conversation changed, notifying sidebar and service worker"
-        );
+        // Notify sidebar and service worker of conversation change
 
         // Notify sidebar directly via postMessage
         window.postMessage(
@@ -231,7 +229,7 @@ window.addEventListener("message", async (event) => {
     } catch (error) {
       // Check if this is a context invalidation error
       if (error.message?.includes("Extension context invalidated")) {
-        console.log("Extension was reloaded/updated. Please refresh the page.");
+        // Extension was reloaded/updated. User needs to refresh.
         // Optionally show a notification to the user
         handleContextInvalidation();
       } else {

@@ -68,10 +68,22 @@ window.addEventListener("message", (event) => {
 
     // Handle conversation change event
     if (event.data.type === "conversationChanged") {
-      console.log(
-        "🔄 Sidebar detected conversation change, updating metrics immediately"
-      );
+      // Update metrics immediately when conversation changes
       updateMetrics();
+    }
+  }
+
+  // Listen for prompt saved events from buttonInjector
+  if (
+    event.data.source === "prompt-guide-button" &&
+    event.data.action === "promptSaved"
+  ) {
+    console.log("🔄 Prompt saved, refreshing prompts panel...");
+    // Check if prompts panel is currently open
+    const promptsPanel = doc.getElementById("promptsPanel");
+    if (promptsPanel && promptsPanel.style.display === "flex") {
+      // Refresh the prompts panel since it's currently open
+      loadSavedPrompts();
     }
   }
 });
@@ -147,7 +159,6 @@ async function initialize() {
   // Listen for tab changes and reload position when tab becomes active
   document.addEventListener("visibilitychange", async () => {
     if (!document.hidden) {
-      console.log("Tab became visible, reloading position...");
       await loadPosition();
     }
   });
@@ -209,10 +220,6 @@ async function loadPosition() {
     widget.style.right = "auto";
     xOffset = defaultX;
     yOffset = defaultY;
-    console.log(`Using default position for tab ${currentTabId}:`, {
-      x: defaultX,
-      y: defaultY,
-    });
   } catch (error) {
     console.log("Could not load position:", error.message);
     // Set default position on error (95svw, 20svh)
@@ -443,7 +450,7 @@ async function updateMetrics() {
 
       // Show whether we have tab-specific or global stats
       const statsSource = statsResponse.data.isTabSpecific ? "Tab" : "Global";
-      console.log(`${statsSource} stats:`, statsResponse.data);
+      // console.log(`${statsSource} stats:`, statsResponse.data);
     }
   } catch (error) {
     console.error("Failed to update metrics:", error);
@@ -518,7 +525,8 @@ function updateTokenMeter(tokenUsage) {
   }
 
   const circumference = 283;
-  const percentage = tokenUsage.percentage || 0;
+  // Cap percentage at 100% and round to avoid decimals
+  const percentage = Math.min(Math.round(tokenUsage.percentage || 0), 100);
   const offset = circumference - (percentage / 100) * circumference;
 
   tokenMeter.style.strokeDashoffset = offset;
@@ -545,12 +553,22 @@ function updateTokenMeter(tokenUsage) {
 }
 
 function formatNumber(num) {
-  if (num >= 1000000) {
-    return (num / 1000000).toFixed(1) + "M";
-  } else if (num >= 1000) {
-    return (num / 1000).toFixed(1) + "K";
+  // Ensure we're working with a number
+  const numValue = Number(num);
+  const absNum = Math.abs(numValue);
+
+  // Handle large numbers (millions and thousands)
+  let formattedValue;
+  if (absNum >= 1000000) {
+    formattedValue = Math.round(absNum / 1000000) + "M";
+  } else if (absNum >= 1000) {
+    formattedValue = Math.round(absNum / 1000) + "K";
+  } else {
+    formattedValue = Math.round(absNum).toString();
   }
-  return num.toString();
+
+  // Add negative sign if the original number was negative
+  return numValue < 0 ? "-" + formattedValue : formattedValue;
 }
 
 function updateHallucinationMeter(hallucinationData) {
@@ -624,10 +642,45 @@ function updateSessionStats(stats) {
   const sessionMessages = doc.getElementById("sessionMessages");
   const sessionTokens = doc.getElementById("sessionTokens");
 
-  if (sessionMessages)
-    sessionMessages.textContent = stats.conversationLength || 0;
-  if (sessionTokens)
-    sessionTokens.textContent = Math.round(stats.totalTokens) || 0;
+  if (sessionMessages) {
+    const oldValue = parseInt(sessionMessages.textContent) || 0;
+    const newValue = stats.conversationLength || 0;
+
+    sessionMessages.textContent = newValue;
+
+    // Add pulsating effect if value changed
+    if (oldValue !== newValue && newValue > 0) {
+      addPulseEffect(sessionMessages);
+    }
+  }
+
+  if (sessionTokens) {
+    const oldValue = parseInt(sessionTokens.textContent) || 0;
+    const newValue = Math.round(stats.totalTokens) || 0;
+
+    sessionTokens.textContent = newValue;
+
+    // Add pulsating effect if value changed
+    if (oldValue !== newValue && newValue > 0) {
+      addPulseEffect(sessionTokens);
+    }
+  }
+}
+
+function addPulseEffect(element) {
+  // Remove any existing pulse class
+  element.classList.remove("pulse-update");
+
+  // Force reflow to restart animation
+  element.offsetHeight;
+
+  // Add pulse effect
+  element.classList.add("pulse-update");
+
+  // Remove the class after animation completes
+  setTimeout(() => {
+    element.classList.remove("pulse-update");
+  }, 1000);
 }
 
 function updateProviderInfo(healthData) {
@@ -819,6 +872,10 @@ async function usePrompt(id, prompts) {
 
 async function injectPromptToPage(promptText) {
   const textareaSelectors = [
+    // Gemini-specific selectors first
+    "rich-textarea .ql-editor.textarea",
+    ".ql-editor.textarea",
+    // Other selectors
     "#ask-input",
     'textarea[placeholder*="prompt"]',
     'textarea[placeholder*="message"]',
@@ -844,8 +901,96 @@ async function injectPromptToPage(promptText) {
         element.dispatchEvent(new Event("change", { bubbles: true }));
         element.focus();
       } else if (element.contentEditable === "true") {
-        // Special handling for Lexical editor (Perplexity)
+        // Special handling for Gemini's rich-textarea editor
         if (
+          element.classList.contains("ql-editor") ||
+          element.closest("rich-textarea")
+        ) {
+          console.log("🎯 Injecting into Gemini rich-textarea editor");
+
+          try {
+            // Focus the editor first
+            element.focus();
+            await new Promise((resolve) => setTimeout(resolve, 100));
+
+            // Clear existing content safely (avoid Trusted Types issues)
+            while (element.firstChild) {
+              element.removeChild(element.firstChild);
+            }
+            await new Promise((resolve) => setTimeout(resolve, 50));
+
+            // Insert the new text using DOM methods instead of innerHTML
+            const textNode = document.createTextNode(promptText);
+            element.appendChild(textNode);
+
+            // Trigger Quill editor events
+            element.dispatchEvent(new Event("focus", { bubbles: true }));
+            element.dispatchEvent(
+              new InputEvent("input", {
+                bubbles: true,
+                cancelable: true,
+                inputType: "insertText",
+                data: promptText,
+              })
+            );
+            element.dispatchEvent(new Event("change", { bubbles: true }));
+
+            // Move cursor to end
+            const selection = window.getSelection();
+            const range = document.createRange();
+            range.selectNodeContents(element);
+            range.collapse(false);
+            selection.removeAllRanges();
+            selection.addRange(range);
+
+            console.log("✅ Successfully injected into Gemini editor");
+          } catch (trustedTypesError) {
+            console.log(
+              "⚠️ Trusted Types blocking direct injection, trying clipboard method..."
+            );
+
+            // Fallback: Use clipboard API and paste event
+            try {
+              element.focus();
+              await new Promise((resolve) => setTimeout(resolve, 100));
+
+              // Select all existing content
+              const selection = window.getSelection();
+              const range = document.createRange();
+              range.selectNodeContents(element);
+              selection.removeAllRanges();
+              selection.addRange(range);
+
+              // Use clipboard API to paste
+              await navigator.clipboard.writeText(promptText);
+
+              // Trigger paste event
+              const pasteEvent = new ClipboardEvent("paste", {
+                bubbles: true,
+                cancelable: true,
+                clipboardData: new DataTransfer(),
+              });
+              pasteEvent.clipboardData.setData("text/plain", promptText);
+
+              element.dispatchEvent(pasteEvent);
+
+              // If paste event doesn't work, use execCommand as last resort
+              if (element.textContent !== promptText) {
+                document.execCommand("paste");
+              }
+
+              console.log("✅ Successfully injected via clipboard method");
+            } catch (clipboardError) {
+              console.log(
+                "❌ All injection methods failed, copying to clipboard instead"
+              );
+              await navigator.clipboard.writeText(promptText);
+              throw new Error("Copied to clipboard - please paste manually");
+            }
+          }
+        }
+        // Special handling for Lexical editor (Perplexity)
+        else if (
           element.id === "ask-input" ||
           element.getAttribute("data-lexical-editor") === "true"
         ) {
@@ -915,29 +1060,6 @@ async function injectPromptToPage(promptText) {
               data: promptText,
             })
           );
-          // element.focus();
-          // const sel = window.getSelection();
-          // const range = document.createRange();
-          // range.selectNodeContents(element);
-          // sel.removeAllRanges();
-          // sel.addRange(range);
-          // range.deleteContents();
-          // // await new Promise((resolve) => setTimeout(resolve, 50));
-          // // document.execCommand("delete", false, null);
-          // element.dispatchEvent(
-          //   new InputEvent("beforeinput", {
-          //     inputType: "deleteContentBackward",
-          //     bubbles: true,
-          //   })
-          // );
-          // element.dispatchEvent(
-          //   new InputEvent("input", {
-          //     bubbles: true,
-          //     cancelable: true,
-          //     inputType: "insertText",
-          //     data: promptText,
-          //   })
-          // );
         }
       }
 
