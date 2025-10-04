@@ -28,7 +28,6 @@ async function loadSettings() {
     "enhanceClarity",
     "requireCitations",
     "requireStructure",
-    "showSidebar",
   ]);
 
   document.getElementById("providerSelect").value =
@@ -50,8 +49,6 @@ async function loadSettings() {
     settings.requireCitations || false;
   document.getElementById("requireStructure").checked =
     settings.requireStructure || false;
-  document.getElementById("showSidebar").checked =
-    settings.showSidebar !== false;
 }
 
 async function loadCapabilities() {
@@ -111,6 +108,15 @@ async function saveSettings() {
   const saveBtn = document.getElementById("saveBtn");
   const saveStatus = document.getElementById("saveStatus");
 
+  // Debug: Check if elements exist
+  console.log("Save button:", saveBtn);
+  console.log("Save status:", saveStatus);
+
+  if (!saveBtn || !saveStatus) {
+    console.error("Required elements not found for saving");
+    return;
+  }
+
   saveBtn.disabled = true;
   saveBtn.innerHTML = "⏳ Saving...";
 
@@ -128,13 +134,18 @@ async function saveSettings() {
     enhanceClarity: document.getElementById("enhanceClarity").checked,
     requireCitations: document.getElementById("requireCitations").checked,
     requireStructure: document.getElementById("requireStructure").checked,
-    showSidebar: document.getElementById("showSidebar").checked,
   };
+
+  console.log("Settings to save:", settings);
 
   try {
     await chrome.storage.sync.set(settings);
+    console.log("Settings saved to storage");
 
-    await chrome.runtime.sendMessage({ action: "reinitialize" });
+    const response = await chrome.runtime.sendMessage({
+      action: "reinitialize",
+    });
+    console.log("Reinitialize response:", response);
 
     saveStatus.innerHTML = "✅ Settings saved successfully";
     saveStatus.className = "save-status success";
@@ -143,11 +154,12 @@ async function saveSettings() {
       saveStatus.innerHTML = "";
     }, 3000);
   } catch (error) {
+    console.error("Save error:", error);
     saveStatus.innerHTML = `❌ Error: ${error.message}`;
     saveStatus.className = "save-status error";
   } finally {
     saveBtn.disabled = false;
-    saveBtn.innerHTML = "💾 Save Settings";
+    saveBtn.innerHTML = "Save Settings";
   }
 }
 

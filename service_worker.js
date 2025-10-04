@@ -17,7 +17,7 @@ async function initialize() {
   providerManager = new ProviderManager();
   await providerManager.initialize();
 
-  healthTracker = new HealthTracker();
+  healthTracker = new HealthTracker(providerManager);
   hallucinationDetector = new HallucinationDetector(providerManager);
   promptEnhancer = new PromptEnhancer(
     providerManager,
@@ -124,7 +124,7 @@ async function handleMessage(request, sender, sendResponse) {
         break;
 
       case "getHealthStatus":
-        const health = healthTracker.getHealthStatus();
+        const health = await healthTracker.getHealthStatus();
 
         // If we have tab-specific data, enhance the health data with it
         const healthTabId = request.tabId || sender.tab?.id;
@@ -496,9 +496,9 @@ async function handleMessage(request, sender, sendResponse) {
           } else if (hostname.includes("deepseek.com")) {
             provider = "Deepseek";
             model = "Deepseek";
-          } else if (hostname.includes("poe.com")) {
-            provider = "Poe";
-            model = "Poe";
+          } else if (hostname.includes("mistral.com")) {
+            provider = "Mistral";
+            model = "Mistral";
           }
 
           const statsData = {

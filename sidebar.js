@@ -765,21 +765,42 @@ async function loadSavedPrompts() {
     if (response.success && response.prompts.length > 0) {
       displayPrompts(response.prompts);
     } else {
-      promptsPanelContent.innerHTML = `
-        <div class="empty-prompts">
-          <h3>No saved prompts yet</h3>
-          <p>Prompts you save will appear here</p>
-        </div>
-      `;
+      // Clear content first
+      promptsPanelContent.textContent = "";
+
+      // Create empty state elements safely
+      const emptyDiv = document.createElement("div");
+      emptyDiv.className = "empty-prompts";
+
+      const title = document.createElement("h3");
+      title.textContent = "No saved prompts yet";
+
+      const description = document.createElement("p");
+      description.textContent = "Prompts you save will appear here";
+
+      emptyDiv.appendChild(title);
+      emptyDiv.appendChild(description);
+      promptsPanelContent.appendChild(emptyDiv);
     }
   } catch (error) {
     console.error("Error loading prompts:", error);
-    promptsPanelContent.innerHTML = `
-      <div class="empty-prompts">
-        <h3>Error loading prompts</h3>
-        <p>${error.message}</p>
-      </div>
-    `;
+
+    // Clear content first
+    promptsPanelContent.textContent = "";
+
+    // Create error state elements safely
+    const errorDiv = document.createElement("div");
+    errorDiv.className = "empty-prompts";
+
+    const title = document.createElement("h3");
+    title.textContent = "Error loading prompts";
+
+    const description = document.createElement("p");
+    description.textContent = error.message;
+
+    errorDiv.appendChild(title);
+    errorDiv.appendChild(description);
+    promptsPanelContent.appendChild(errorDiv);
   }
 }
 
@@ -875,6 +896,7 @@ async function injectPromptToPage(promptText) {
     // Gemini-specific selectors first
     "rich-textarea .ql-editor.textarea",
     ".ql-editor.textarea",
+    '[contenteditable="true"].ProseMirror',
     // Other selectors
     "#ask-input",
     'textarea[placeholder*="prompt"]',
@@ -992,7 +1014,8 @@ async function injectPromptToPage(promptText) {
         // Special handling for Lexical editor (Perplexity)
         else if (
           element.id === "ask-input" ||
-          element.getAttribute("data-lexical-editor") === "true"
+          element.getAttribute("data-lexical-editor") === "true" ||
+          element.classList.contains("ProseMirror")
         ) {
           // Focus to activate the editor
           element.focus();

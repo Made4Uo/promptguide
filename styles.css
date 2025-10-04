@@ -197,10 +197,6 @@ header h1 {
   color: #333;
 }
 
-.btn-secondary:hover:not(:disabled) {
-  background: #d1d5db;
-}
-
 .response-section {
   padding: 16px;
   border-top: 1px solid #e5e7eb;
@@ -402,19 +398,6 @@ footer a:hover {
   line-height: 1.5;
 }
 
-.form-group input[type="text"],
-.form-group input[type="password"],
-.form-group input[type="number"],
-.form-group select {
-  width: 100%;
-  padding: 10px;
-  border-radius: 6px;
-  font-size: 14px;
-  font-family: inherit;
-  transition: border-color 0.2s;
-  max-width: max-content;
-}
-
 .form-group small {
   display: block;
   margin-top: 6px;
@@ -426,11 +409,6 @@ footer a:hover {
   padding: 12px;
   margin-bottom: 12px;
   border-radius: 6px;
-}
-
-.capability-item.available {
-  background: #d1fae5;
-  color: #065f46;
 }
 
 .capability-item.unavailable {
@@ -445,6 +423,7 @@ footer a:hover {
   display: flex;
   align-items: center;
   gap: 16px;
+  flex-direction: column;
 }
 
 .save-status {

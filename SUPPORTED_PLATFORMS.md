@@ -5,26 +5,36 @@ The Prompt Guide health monitoring widget appears automatically on these platfor
 ## ✅ Fully Supported
 
 ### ChatGPT / OpenAI
+
 - https://chat.openai.com/*
 - https://chatgpt.com/*
 
 ### Claude / Anthropic
+
 - https://claude.ai/*
 
 ### Perplexity AI
+
 - https://perplexity.ai/*
 - https://www.perplexity.ai/*
 - https://labs.perplexity.ai/*
 
 ### Google Gemini
+
 - https://gemini.google.com/*
 - https://bard.google.com/* (legacy)
 
 ### Microsoft Copilot
+
 - https://copilot.microsoft.com/*
 - https://www.bing.com/chat*
 
+### Deepseek
+
+- https://chat.deepseek.com/*
+
 ### Other Platforms
+
 - **Poe**: https://poe.com/*
 - **You.com**: https://you.com/*
 - **Mistral AI**: https://chat.mistral.ai/*
@@ -64,3 +74,13 @@ To add a new platform, update `manifest.json`:
 ```
 
 And update `web_accessible_resources` with the same pattern.
+
+Add the selectors in [text](lib/platformSelectors.js)
+
+Add the provider in detectProvider function at [text](lib/health.js)
+
+Add the summary extraction in extractFullConversation function at [text](lib/buttonInjector.js)
+
+Add the update in updateConversationStats function at [text](service_worker.js)
+
+Add prompt spicific in dynamicPromptEnhancement function at [text](lib/providerManager.js)

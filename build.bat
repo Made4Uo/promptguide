@@ -10,11 +10,13 @@ xcopy /E /I assets build\assets
 copy content.js build\
 copy manifest.json build\
 copy options.html build\
+copy options.css build\
 copy options.js build\
 copy popup.html build\
-copy popup.js build\
+copy popup.css build\
 copy saved_prompts.html build\
 copy saved_prompts.js build\
+copy saved_prompts.css build\
 copy service_worker.js build\
 copy sidebar.css build\
 copy sidebar.html build\

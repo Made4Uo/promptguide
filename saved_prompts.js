@@ -21,33 +21,65 @@ function displayPrompts(prompts) {
   const emptyState = document.getElementById("emptyState");
 
   if (!prompts || prompts.length === 0) {
-    promptsList.innerHTML = "";
+    // Clear content safely
+    promptsList.textContent = "";
     emptyState.style.display = "block";
     return;
   }
 
   emptyState.style.display = "none";
 
-  promptsList.innerHTML = prompts
-    .map(
-      (prompt) => `
-    <div class="prompt-item" data-id="${prompt.id}">
-      <div class="prompt-header">
-        <div class="prompt-date">${prompt.date}</div>
-      </div>
-      <div class="prompt-text">${escapeHtml(prompt.prompt)}</div>
-      <div class="prompt-actions">
-        <button class="prompt-btn copy" data-action="copy" data-id="${
-          prompt.id
-        }">Copy</button>
-        <button class="prompt-btn delete" data-action="delete" data-id="${
-          prompt.id
-        }">Delete</button>
-      </div>
-    </div>
-  `
-    )
-    .join("");
+  // Clear content safely
+  promptsList.textContent = "";
+
+  // Create elements safely using DOM methods
+  prompts.forEach((prompt) => {
+    const promptItem = document.createElement("div");
+    promptItem.className = "prompt-item";
+    promptItem.setAttribute("data-id", prompt.id);
+
+    // Create header
+    const promptHeader = document.createElement("div");
+    promptHeader.className = "prompt-header";
+
+    const promptDate = document.createElement("div");
+    promptDate.className = "prompt-date";
+    promptDate.textContent = prompt.date;
+
+    promptHeader.appendChild(promptDate);
+
+    // Create text content
+    const promptText = document.createElement("div");
+    promptText.className = "prompt-text";
+    promptText.textContent = prompt.prompt; // Safe text content
+
+    // Create actions
+    const promptActions = document.createElement("div");
+    promptActions.className = "prompt-actions";
+
+    const copyBtn = document.createElement("button");
+    copyBtn.className = "prompt-btn copy";
+    copyBtn.setAttribute("data-action", "copy");
+    copyBtn.setAttribute("data-id", prompt.id);
+    copyBtn.textContent = "Copy";
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.className = "prompt-btn delete";
+    deleteBtn.setAttribute("data-action", "delete");
+    deleteBtn.setAttribute("data-id", prompt.id);
+    deleteBtn.textContent = "Delete";
+
+    promptActions.appendChild(copyBtn);
+    promptActions.appendChild(deleteBtn);
+
+    // Assemble the prompt item
+    promptItem.appendChild(promptHeader);
+    promptItem.appendChild(promptText);
+    promptItem.appendChild(promptActions);
+
+    // Add to the list
+    promptsList.appendChild(promptItem);
+  });
 }
 
 function escapeHtml(text) {

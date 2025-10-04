@@ -1,147 +1,152 @@
 # Prompt Guide
 
-A Chrome MV3 extension that enhances prompts, tracks session health, detects likely hallucinations, and provides a summarizer button to start fresh sessions.
+A powerful Chrome MV3 extension that provides intelligent prompt enhancement, real-time session health monitoring, advanced hallucination detection, and comprehensive saved prompt management across all major AI chat platforms.
 
-## Features
+## 🌟 Key Features
 
-### 🤖 Multi-Provider Support
+### 🤖 Universal AI Platform Support
 
-- **Chrome Built-in APIs First**: Uses `self.ai.languageModel` (Gemini Nano) and `self.ai.summarizer` when available
-- **Fallback Providers**: Support for Google Generative AI (Gemini), Anthropic Claude, and OpenAI
-- **Automatic Detection**: Checks API availability status ("readily", "downloadable", "unavailable")
-- **Seamless Switching**: Automatic fallback routing when built-in APIs are unavailable
-- **Extension-Only**: Chrome AI APIs only work in extensions, not web pages
+- **Real-time Health Monitoring**: Beautiful floating widget on ChatGPT, Claude, Gemini, Perplexity, Copilot, DeepSeek, Poe, You.com, Mistral, HuggingFace Chat, and Forefront
+- **Smart Provider Detection**: Automatically identifies and optimizes for each platform
+- **Cross-Platform Consistency**: Unified experience across all supported AI interfaces
+- **Non-Intrusive Design**: Elegant, draggable widget that stays out of your way
 
-### 🔍 Hallucination Detection
+### 🧠 Advanced Hallucination Detection
 
-- **Self-Consistency Checks**: Generates response multiple times to verify consistency
-- **Unverifiable Claims Detection**: Flags absolutes, superlatives, and unsourced statistics
-- **Citation Requirements**: Optional mode to require sources and references
-- **Cross-Provider Verification**: Optionally validates responses across multiple providers
-- **Confidence Scoring**: Overall hallucination risk score with visual indicators
+- **Multi-Layer Analysis**: Pattern recognition, self-consistency checks, and cross-provider verification
+- **Intelligent Risk Scoring**: Real-time hallucination risk assessment with confidence indicators
+- **Citation Verification**: Automatically flags unverifiable claims and missing sources
+- **Content-Aware Detection**: Specialized algorithms for different content types (technical, creative, factual)
+- **Visual Risk Indicators**: Color-coded warnings integrated seamlessly into the health widget
 
-### 📊 Session Health Tracking
+### 📊 Comprehensive Session Health Monitoring
 
-- **Real-time Monitoring**: Track latency, error rate, token usage, and confidence
-- **Draggable Widget**: Beautiful circular meter UI on AI chat platforms
-- **Works On**: ChatGPT, Claude, Perplexity, Gemini, Copilot, Poe, You.com, Mistral, and more
-- **Health Indicators**: Visual status (healthy/degraded/unhealthy) with color-coded meters
-- **Smart Token Tracking**: 
-  - Per-provider context window limits (32K-200K tokens)
-  - Warning thresholds at 70% and 90%
-  - Real-time usage percentage with remaining capacity
-  - Automatic health degradation when approaching limits
-- **Repositionable**: Drag anywhere on screen, position persists across sessions
-- **Live Updates**: Metrics update every 2 seconds with smooth animations
-- **Hallucination Risk Meter**: Real-time visualization of hallucination detection results
-- **Session Stats**: See messages, tokens, and active provider at a glance
-- **Anonymous Metrics**: Locally stored, privacy-first analytics
-- **Provider Metrics**: Per-provider performance tracking
+- **Real-time Metrics**: Track latency, error rates, token usage, and conversation health
+- **Beautiful Floating Widget**: Elegant, draggable interface that adapts to any AI platform
+- **Smart Token Tracking**:
+  - Per-provider context window limits (32K-200K tokens) with accurate usage tracking
+  - Advanced tokenization with code detection and multilingual support
+  - Warning thresholds at 70% and 90% with visual indicators
+  - Real-time percentage display with remaining capacity calculations
+- **Platform-Specific Optimization**: Tailored monitoring for each AI platform's unique characteristics
+- **Health Status Visualization**: Color-coded status indicators (Healthy/Degraded/Unhealthy)
+- **Session Analytics**: Message counts, provider detection, and conversation statistics
 
 ### ✨ Intelligent Prompt Enhancement
 
-- **Automatic Restructuring**: Transforms casual prompts into structured, professional formats
-- **Type Detection**: Recognizes prompt types (roleplay, coding, analysis, creative writing, etc.)
-- **Template Application**: Applies appropriate templates with clear sections (role, task, context, constraints, success criteria)
-- **Quality Analysis**: Real-time prompt quality assessment with actionable suggestions
-- **Smart Extraction**: Automatically identifies key elements (role, audience, constraints, output format)
-- **Visible Enhancement**: Shows before/after comparison so you see exactly how your prompt was improved
+- **Automatic Restructuring**: Transforms casual prompts into professional, structured formats
+- **Smart Type Detection**: Recognizes and optimizes for different prompt categories
+- **Template Application**: Applies proven templates with role, task, context, and success criteria
+- **Quality Analysis**: Real-time assessment with actionable improvement suggestions
+- **Before/After Comparison**: See exactly how your prompts are enhanced for better results
 
-### 📝 Session Summarization
+### 💾 Advanced Saved Prompts Management
 
-- **Conversation Summaries**: Condense full conversation into key points
-- **Fresh Start**: Create summary and begin new session with clean context
-- **History Retention**: Access past summaries (last 50 sessions)
-- **Export Metrics**: Download session data for analysis
+- **Local Storage**: All prompts saved securely on your device, never transmitted externally
+- **Modern Dark Theme**: Eye-friendly interface matching the extension's design language
+- **Smart Search**: Quickly find saved prompts with intelligent search functionality
+- **One-Click Actions**: Copy, use, or delete prompts with streamlined controls
+- **Export Capabilities**: Backup and share your prompt library
 
-## Installation
+### � Session Summarization & Management
 
-### From Source
+- **Intelligent Conversation Summaries**: Automatically condense lengthy conversations into key insights
+- **Fresh Start Capability**: Create summaries and begin new sessions with clean context
+- **History Management**: Access and review past conversation summaries (last 50 sessions)
+- **Export & Analytics**: Download session data for personal analysis and record-keeping
 
-1. **Clone or download this repository**
+### 🛡️ Multi-Provider AI Support
+
+- **Chrome Built-in APIs**: Seamless integration with native Gemini Nano and summarization APIs
+- **Universal Fallback**: Automatic switching between OpenAI, Anthropic Claude, and Google Gemini
+- **Smart Detection**: Real-time availability checking and capability assessment
+- **Graceful Degradation**: Always functional regardless of API availability or restrictions
+
+## 🚀 Installation
+
+### Quick Install from Source
+
+1. **Download the Extension**
 
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/MindSwaze/promptguide.git
    cd promptguide
    ```
 
-2. **Create placeholder icons** (if not included)
+2. **Load in Chrome**
 
-   ```bash
-   mkdir icons
-   ```
-
-   Add 16x16, 48x48, and 128x128 PNG icons to the `icons/` directory.
-
-3. **Load extension in Chrome**
    - Open `chrome://extensions/`
    - Enable "Developer mode" (toggle in top-right)
    - Click "Load unpacked"
    - Select the `promptguide` directory
 
-## Configuration
+3. **Ready to Use!** The extension will automatically detect available AI platforms and begin monitoring.
 
-### 1. Check Chrome AI Availability
+## ⚙️ Configuration
 
-Open the extension options page to see if Chrome built-in AI APIs are available:
+### Chrome AI Integration
 
-- ✓ **Available**: Extension will use built-in APIs by default
-- ✗ **Not Available**: Configure API keys for fallback providers
+The extension automatically detects Chrome's built-in AI capabilities:
 
-### 2. Configure API Keys (if needed)
+- ✅ **Available**: Automatically uses native Gemini Nano for optimal performance
+- ⚠️ **Downloadable**: Prompts for model download when needed
+- ❌ **Unavailable**: Seamlessly falls back to configured external providers
 
-If Chrome built-in APIs are not available, add API keys for fallback providers:
+### API Provider Setup (Optional Fallbacks)
 
-**Google Generative AI**
+Configure backup providers in the Options page for enhanced reliability:
+
+#### Google Generative AI
 
 1. Get API key at [Google AI Studio](https://makersuite.google.com/app/apikey)
-2. Paste key in Options → Google API Key
+2. Add key in Options → Google API Key
 
-**Anthropic Claude**
+#### Anthropic Claude
 
 1. Get API key at [Anthropic Console](https://console.anthropic.com/)
-2. Paste key in Options → Anthropic API Key
+2. Add key in Options → Anthropic API Key
 
-**OpenAI**
+#### OpenAI
 
 1. Get API key at [OpenAI Platform](https://platform.openai.com/api-keys)
-2. Paste key in Options → OpenAI API Key
+2. Add key in Options → OpenAI API Key
 
-### 3. Configure Detection Settings
+### Advanced Settings
 
-**Hallucination Detection Options**:
+**Hallucination Detection**:
 
-- ✓ **Enable Hallucination Detection**: Basic claim verification (recommended)
-- **Self-Consistency Check**: Generate response 3-5 times for consistency (uses more tokens)
-- **Cross-Provider Verification**: Verify with alternative provider (requires multiple keys)
-- **Require Citations**: Enforce citation requirements in responses
+- ✅ **Enable Detection**: Real-time analysis and risk assessment (recommended)
+- **Self-Consistency**: Multiple generation passes for consistency verification
+- **Cross-Provider**: Verify responses across different AI providers
+- **Citation Requirements**: Enforce source citations in all responses
 
-**Prompt Enhancement Options**:
+**Prompt Enhancement**:
 
-- ✓ **Enhance Clarity**: Automatically improve vague prompts (recommended)
-- **Require Citations**: Add citation instructions to prompts
-- **Require Structure**: Add structure requirements to prompts
+- ✅ **Auto-Enhancement**: Improve prompt clarity and structure (recommended)
+- **Quality Scoring**: Real-time assessment with improvement suggestions
+- **Template Application**: Apply proven prompt engineering patterns
 
-## Usage
+## 📋 Usage Guide
 
-### Basic Prompt Generation
+### Smart Prompt Enhancement
 
-1. Click the extension icon in the toolbar
-2. Enter your prompt in the textarea
-3. Configure options (hallucination detection, citations, etc.)
-4. Click "Generate Response"
-5. View enhanced prompt (if "Enhance Clarity" is checked)
-6. View response with health metrics and hallucination warnings
+1. **Open Extension**: Click the Prompt Guide icon in your browser toolbar
+2. **Enter Prompt**: Type or paste your prompt into the text area
+3. **Auto-Enhancement**: Watch as the extension improves your prompt structure
+4. **Quality Analysis**: See real-time quality scores and suggestions
+5. **Generate**: Send enhanced prompts to any AI platform for better results
 
-**Example Enhancement:**
+**Example Transformation**:
 
-Original:
-```
+Original prompt:
+
+```text
 Imagine your Vinh Giang. How would you pitch this chrome extension
 ```
 
-Enhanced (click 📝 Enhanced Prompt to see):
-```
+Enhanced prompt:
+
+```text
 System: You are Vinh Giang. Follow instructions exactly. If uncertain, say "I need {missing_info}".
 
 Task: Create a compelling pitch for this chrome extension
@@ -158,52 +163,32 @@ Success Criteria:
 - Ends with a clear call-to-action
 ```
 
-### Quality Analysis
+### Real-Time Health Monitoring
 
-As you type, the extension analyzes prompt quality:
+The floating health widget automatically appears on supported AI platforms:
 
-- **Green bar**: High quality prompt
-- **Yellow bar**: Medium quality, see suggestions
-- **Red bar**: Low quality, improvement needed
+**Supported Platforms**:
 
-### Hallucination Warnings
-
-When enabled, responses are analyzed for potential hallucinations:
-
-- **Low severity** (blue): Minor issues, citations missing
-- **Medium severity** (yellow): Unverifiable claims detected
-- **High severity** (red): Inconsistent responses
-- **Critical severity** (dark red): High hallucination risk
-
-### Session Summarization
-
-1. Have a conversation (multiple prompt/response exchanges)
-2. Click "📝 Summarize & New Session"
-3. View generated summary with conversation stats
-4. Start fresh with new session context
-
-### Health Monitoring Widget
-
-A beautiful floating widget appears on AI chat platforms showing real-time metrics:
-
-**Supported Platforms:**
 - ChatGPT (chat.openai.com, chatgpt.com)
 - Claude (claude.ai)
-- Perplexity (perplexity.ai)
+- Perplexity (perplexity.ai, labs.perplexity.ai)
 - Google Gemini (gemini.google.com)
 - Microsoft Copilot (copilot.microsoft.com, bing.com/chat)
+- DeepSeek (chat.deepseek.com)
 - Poe (poe.com)
 - You.com (you.com)
 - Mistral AI (chat.mistral.ai)
 - HuggingFace Chat (huggingface.co/chat)
 - Forefront (app.forefront.ai)
 
-**Health Score Meter:**
+**Health Metrics**:
+
 - 🟢 **Healthy (100%)**: Normal latency, low error rate, good confidence
 - 🟡 **Degraded (70%)**: High latency or low confidence detected
 - 🔴 **Unhealthy (30%)**: High error rate or serious issues
 
-**Token Usage Meter:**
+**Token Usage Tracking**:
+
 - Shows percentage of context window used (0-100%)
 - Per-provider limits:
   - Chrome Built-in: 32K tokens
@@ -213,162 +198,192 @@ A beautiful floating widget appears on AI chat platforms showing real-time metri
 - 🟢 **Healthy (<70%)**: Normal usage
 - 🟡 **Warning (70-90%)**: Approaching limit
 - 🔴 **Critical (>90%)**: Near maximum capacity
-- Displays: Used / Limit / Remaining tokens
 
-**Hallucination Risk Meter:**
+**Hallucination Risk Assessment**:
+
 - Shows risk percentage (0-100%)
 - Updates when hallucination detection runs
 - Color-coded: Green (low risk), Yellow (medium), Red (high)
 
-**Session Stats:**
-- 💬 Total messages in conversation
-- 🪙 Token usage
-- ⚡ Active provider (Chrome AI, Google, Claude, OpenAI)
+**Session Statistics**:
 
-**Widget Controls:**
+- 💬 Total messages in conversation
+- 🪙 Token usage with remaining capacity
+- ⚡ Active provider detection
+
+**Widget Controls**:
+
 - Drag the header to reposition anywhere on screen
-- Click the `−` button to collapse/expand
-- Position saves automatically
+- Click the minimize button to collapse/expand
+- Position automatically saves for future sessions
 - Toggle visibility in Options → Display Settings
 
-## Architecture
+## 🏗️ Technical Architecture
 
-### File Structure
+### Modern Extension Design
 
-```
+```text
 promptguide/
-├── manifest.json              # MV3 manifest configuration
+├── manifest.json              # Chrome MV3 configuration
 ├── service_worker.js          # Background service worker
-├── popup.html/js              # Extension popup UI
-├── options.html/js            # Settings page
-├── content.js                 # Content script (minimal)
-├── styles.css                 # Shared styles
-├── lib/
-│   ├── providerManager.js     # Provider abstraction layer
-│   ├── health.js              # Health tracking system
-│   ├── hallucination.js       # Hallucination detection
-│   ├── promptEnhancer.js      # Prompt enhancement logic
-│   ├── summarize.js           # Summarization system
-│   └── providers/
-│       ├── chromeBuiltin.js   # Chrome AI APIs
-│       ├── google.js          # Google Generative AI
-│       ├── anthropic.js       # Anthropic Claude
-│       └── openai.js          # OpenAI
-└── tests/
-    ├── capability.spec.js     # Capability detection tests
-    ├── hallucination.spec.js  # Hallucination detection tests
-    └── fallback.spec.js       # Fallback routing tests
+├── popup.html/js/css          # Main extension interface
+├── options.html/js/css        # Settings and configuration
+├── saved_prompts.html/js/css  # Prompt library management
+├── sidebar.html/js/css        # Health monitoring widget
+├── content.js                 # Platform integration script
+└── lib/                       # Core functionality modules
+    ├── health.js              # Health monitoring system
+    ├── hallucination.js       # Advanced detection algorithms
+    ├── promptEnhancer.js      # Prompt optimization engine
+    ├── tokenizer.js           # Advanced token counting
+    ├── messageTracker.js      # Conversation tracking
+    ├── providerManager.js     # Multi-provider abstraction
+    ├── platformSelectors.js   # Platform-specific selectors
+    ├── buttonInjector.js      # UI injection system
+    └── providers/             # AI provider integrations
+        ├── chromeBuiltin.js   # Native Chrome AI APIs
+        ├── google.js          # Google Generative AI
+        ├── anthropic.js       # Anthropic Claude
+        └── openai.js          # OpenAI integration
 ```
 
-### Provider Priority
+### Robust System Features
 
-1. **Chrome Built-in**: Checked first via capability detection
-2. **User Selection**: Manually selected provider in options
-3. **First Available**: Auto-selects first configured fallback
-4. **Error Handling**: Graceful degradation with clear error messages
+**Provider Management**:
 
-### Security & Privacy
+1. **Chrome Built-in First**: Always prioritizes native APIs for optimal performance
+2. **Intelligent Fallback**: Seamless switching to configured providers when needed
+3. **Error Recovery**: Graceful handling of API failures with user-friendly messages
+4. **Capability Detection**: Real-time checking of API availability and status
 
-- **No Remote Code**: All code bundled in extension
-- **Minimal Permissions**: Only `storage` and `activeTab`
-- **No Host Permissions**: Extension doesn't inject code into pages
-- **Secure Storage**: API keys stored in `chrome.storage.sync` (encrypted by Chrome)
-- **No Logging**: API keys never logged or transmitted except to respective providers
-- **Anonymous Metrics**: Health metrics contain no PII or prompt content
+**Advanced Token Management**:
 
-## Development
+- **Multi-Model Support**: Optimized counting for different AI architectures
+- **Content-Aware Analysis**: Special handling for code blocks and multilingual text
+- **Performance Caching**: Intelligent caching system for repeated content analysis
+- **Real-Time Accuracy**: Live token counting with sub-second updates
+
+**Security & Privacy**:
+
+- **Local-First Design**: All sensitive data stored locally, never transmitted
+- **Encrypted Storage**: API keys secured using Chrome's built-in encryption
+- **Minimal Permissions**: Only requests necessary browser permissions
+- **Zero Tracking**: No analytics, telemetry, or user profiling
+- **Open Source**: Full transparency with publicly available code
+
+## 🧪 Development & Testing
 
 ### Running Tests
-
-Tests use a standard JavaScript testing framework. To run:
 
 ```bash
 npm install
 npm test
 ```
 
-### Test Coverage
+**Comprehensive Test Coverage**:
 
-- ✓ Capability detection for all providers
-- ✓ Fallback provider selection
-- ✓ Hallucination detection algorithms
-- ✓ Unverifiable claims identification
-- ✓ Citation checking
-- ✓ Self-consistency verification
+- ✅ Provider capability detection and fallback mechanisms
+- ✅ Hallucination detection algorithms and pattern recognition
+- ✅ Token counting accuracy across different content types
+- ✅ Platform selector reliability and error handling
+- ✅ Message tracking and conversation analysis
 
-### Building
+### Development Setup
 
-No build step required. Extension runs directly from source.
+```bash
+# Clone the repository
+git clone https://github.com/MindSwaze/promptguide.git
+cd promptguide
 
-### Debugging
+# Load in Chrome for development
+# 1. Open chrome://extensions/
+# 2. Enable Developer mode
+# 3. Click "Load unpacked" and select the project folder
+```
 
-1. Open `chrome://extensions/`
-2. Find "Prompt Guide" extension
-3. Click "Errors" to view console errors
-4. Click "background page" to debug service worker
-5. Right-click popup → Inspect to debug UI
+### Build System
 
-## Troubleshooting
+The extension runs directly from source with no build step required. For production deployment:
 
-### Chrome Built-in APIs Not Detected
+```bash
+# Create production build
+./build.sh    # Linux/macOS
+./build.bat   # Windows
 
-Chrome AI APIs availability:
+# This creates a build/ directory with optimized files
+```
 
-- **Prompt API**: Available from Chrome 138+ stable for extensions (Windows, macOS, Linux)
-- **Summarizer API**: Available from Chrome 138+ stable
-- **Requirements**:
-  - Chromebook Plus, or desktop with 22GB storage + 4GB VRAM
-  - Model downloads automatically on first use
-  - Extensions only (not available in regular web pages)
-- **Verify Setup**:
-  - Check `chrome://components/` for "Optimization Guide On Device Model"
-  - Status should show "available" or "readily"
-  - May require enabling experimental flags in Dev/Canary builds:
-    - `chrome://flags/#optimization-guide-on-device-model`
-    - `chrome://flags/#prompt-api-for-gemini-nano`
+## 🔧 Troubleshooting
 
-### Fallback Provider Not Working
+### Chrome AI APIs Not Available
 
-- Verify API key is correct and has quota remaining
-- Check browser console for API error messages
-- Ensure internet connection is active
-- Try switching to different provider in options
+**Requirements for Chrome Built-in AI**:
 
-### High Latency Warnings
+- Chrome 138+ stable (Windows, macOS, Linux)
+- Chromebook Plus or desktop with 22GB+ storage and 4GB+ VRAM
+- Model downloads automatically on first use
+- Only available in extensions, not web pages
 
-- Self-consistency checks multiply generation time by N (default 3)
-- Cross-provider verification requires two API calls
-- Reduce detection options or use faster models
+**Verification Steps**:
 
-### No Summarization Available
+1. Check `chrome://components/` for "Optimization Guide On Device Model"
+2. Status should show "available" or "ready"
+3. For Dev/Canary builds, enable experimental flags:
+   - `chrome://flags/#optimization-guide-on-device-model`
+   - `chrome://flags/#prompt-api-for-gemini-nano`
 
-- Chrome Summarization API may not be available
-- Fallback providers will be used automatically
-- Check that at least one API key is configured
+### Fallback Provider Issues
 
-## Contributing
+- **API Key Problems**: Verify keys are correct and have remaining quota
+- **Network Issues**: Check internet connection and firewall settings
+- **Rate Limiting**: Switch providers or wait for rate limit reset
+- **Service Outages**: Check provider status pages for known issues
 
-Contributions welcome! Please:
+### Widget Not Appearing
 
-1. Follow existing code style
-2. Add tests for new features
-3. Update README for user-facing changes
-4. Ensure all tests pass
+- **Platform Support**: Ensure you're on a supported AI chat platform
+- **Content Script Loading**: Check browser console for loading errors
+- **Permission Issues**: Verify extension has access to the current site
+- **Conflicting Extensions**: Temporarily disable other extensions to test
 
-## License
+## 🤝 Contributing
 
-MIT License - see LICENSE file for details
+We welcome contributions! Please:
 
-## Privacy Policy
+1. **Fork the Repository**: Create your own copy to work with
+2. **Follow Code Style**: Maintain consistency with existing patterns
+3. **Add Tests**: Include tests for new features and bug fixes
+4. **Update Documentation**: Keep README and comments current
+5. **Submit Pull Requests**: Provide clear descriptions of changes
 
-This extension:
+### Contribution Guidelines
 
-- Stores API keys securely in Chrome sync storage
-- Stores anonymous metrics locally (no PII)
-- Makes API calls only to user-selected providers
-- Does not transmit data to any other servers
-- Does not track or profile users
+- Use meaningful commit messages
+- Test thoroughly on multiple platforms
+- Ensure no breaking changes to existing functionality
+- Follow security best practices for extension development
 
-## Support
+## 📄 License
 
-For issues, questions, or feature requests, please open an issue in the repository.
+MIT License - see [LICENSE](LICENSE) file for complete details.
+
+## 🛡️ Privacy Policy
+
+**Your Privacy is Our Priority**:
+
+- ✅ **Local Storage Only**: All prompts, settings, and data stored on your device
+- ✅ **No Data Collection**: Zero telemetry, analytics, or user tracking
+- ✅ **Secure API Keys**: Encrypted storage using Chrome's security features
+- ✅ **No External Servers**: Extension communicates only with chosen AI providers
+- ✅ **Transparent Code**: Fully open source for complete transparency
+
+## 📞 Support & Community
+
+- **Issues & Bug Reports**: [GitHub Issues](https://github.com/MindSwaze/promptguide/issues)
+- **Feature Requests**: Use GitHub Issues with the "enhancement" label
+- **General Questions**: Check existing issues or create a new discussion
+- **Security Concerns**: Email security issues privately to maintain user safety
+
+---
+
+**Prompt Guide** - Elevating AI conversations through intelligent prompt engineering, real-time health monitoring, and advanced hallucination detection. Built with privacy, performance, and user experience as core principles.
