@@ -2,6 +2,12 @@
 
 A powerful Chrome MV3 extension that provides intelligent prompt enhancement, real-time session health monitoring, advanced hallucination detection, and comprehensive saved prompt management across all major AI chat platforms.
 
+## Why we built this
+
+- We use multiple LLMs (ChatGPT, Claude, Gemini, Perplexity, etc.), and each prefers different prompt structures and best practices. Prompt Guide applies provider‑aware templates so prompts are always optimized for the active platform.
+- We don’t want to write long, structured prompts every time. The extension turns short, casual input into high‑quality, paste‑ready prompts with one click, and lets us reuse them via a saved prompt library.
+- We wanted transparency when chatting with AI: clear token headroom, latency, error signals, and a simple hallucination‑risk readout to trust responses.
+
 ## 🌟 Key Features
 
 ### 🤖 Universal AI Platform Support
@@ -69,7 +75,7 @@ A powerful Chrome MV3 extension that provides intelligent prompt enhancement, re
 1. **Download the Extension**
 
    ```bash
-   git clone https://github.com/MindSwaze/promptguide.git
+   git clone https://github.com/Made4Uo/promptguide.git
    cd promptguide
    ```
 
@@ -312,6 +318,36 @@ The extension runs directly from source with no build step required. For product
 
 # This creates a build/ directory with optimized files
 ```
+
+## 🧩 Chrome Built‑in AI APIs used
+
+This project uses Chrome’s on-device AI capabilities directly in the extension:
+
+- Prompt API (Chrome Extensions)
+  Implementation in `lib/providers/chromeBuiltin.js`: checks availability via `LanguageModel.availability()`, creates sessions with `LanguageModel.create()`, and generates responses using `session.prompt()` or streams via `session.promptStreaming()`.
+- Summarizer API
+  Implementation in `lib/providers/chromeBuiltin.js`: checks availability via `Summarizer.availability()`, creates instances with `Summarizer.create()`, and handles long text with chunking in `summarizeInChunks()`.
+
+Provider selection and graceful fallback to cloud providers (Gemini Developer API, Anthropic, OpenAI) is orchestrated by `lib/providerManager.js`.
+
+Requirements for built‑in AI availability and troubleshooting steps are documented in the “Chrome AI Integration” and “Troubleshooting” sections above.
+
+## 📝 Submission checklist (Devpost)
+
+- Built a Chrome Extension that uses Chrome built‑in AI APIs (Prompt API and Summarizer API). See “Chrome Built‑in AI APIs used” and `lib/providers/chromeBuiltin.js`.
+- Public open‑source GitHub repository with an open‑source license
+  MIT License included in `LICENSE`.
+- Clear instructions for setup, usage, and testing
+  See “Installation”, “Configuration”, “Usage Guide”, and “Development & Testing”.
+- Text description explaining features, functionality, used APIs, and problem solved
+  See “Key Features”, “Technical Architecture”, and “Chrome Built‑in AI APIs used”.
+- Demonstration video (< 3 minutes) showing the extension functioning
+  Add your video link here: [Demo Video – Replace with YouTube/Vimeo URL].
+- Access for judging
+  Load unpacked via `chrome://extensions/` or provide a Chrome Web Store link if published.
+- English language for written/video materials
+
+Tip: If you participated in 2024, ensure this is a new project and concept per the event rules.
 
 ## 🔧 Troubleshooting
 

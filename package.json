@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "echo 'Extension ready for packaging'",
-    "test": "jest"
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
   },
   "keywords": [
     "chrome-extension",

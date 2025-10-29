@@ -58,5 +58,3 @@ temp/
 *.pem
 key.pem
 
-# Browser extension specific
-web-ext-artifacts/
