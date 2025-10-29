@@ -153,20 +153,15 @@ Imagine your Vinh Giang. How would you pitch this chrome extension
 Enhanced prompt:
 
 ```text
-System: You are Vinh Giang. Follow instructions exactly. If uncertain, say "I need {missing_info}".
-
-Task: Create a compelling pitch for this chrome extension
-
-Context: This is a persuasive presentation meant to convince the audience of the value proposition
-
-Output Format: A structured pitch with hook, problem, solution, benefits, and call-to-action
-
-Success Criteria:
-- Captures attention immediately
-- Clearly articulates the problem and solution
-- Uses concrete examples and evidence
-- Maintains audience engagement throughout
-- Ends with a clear call-to-action
+Goal Develop a compelling sales pitch for a new Chrome extension, framed as if presented by Vinh Giang, leveraging his signature energetic and humorous style.  Return Format A script outlining the pitch, structured as follows:
+  * **Opening Hook:** A short, attention-grabbing phrase or question.
+  * **Problem/Pain Point:** Clearly articulate the problem the extension solves.
+  * **Solution:** Introduce the Chrome extension as the solution.
+  * **Key Features & Benefits:** Highlight 3-5 core features and their corresponding user benefits, emphasizing ease of use and value.
+  * **Call to Action:**  A clear instruction on how to install or learn more.  Guardrails
+  *   Maintain a tone consistent with Vinh Giang’s known style (energetic, slightly absurd, humorous). Avoid overly technical jargon.
+  *   Do not invent specific features; the extension is hypothetical. Focus on demonstrating how Vinh Giang would *present* any extension. *   Keep the pitch under 200 words.
+  *  Avoid making claims of guaranteed results or unrealistic promises.  Context The user wants a pitch for a Chrome extension presented in the style of Vinh Giang. The extension's specific functionality is unspecified; the prompt focuses on the presentation style.
 ```
 
 ### Real-Time Health Monitoring
@@ -415,7 +410,7 @@ MIT License - see [LICENSE](LICENSE) file for complete details.
 
 ## 📞 Support & Community
 
-- **Issues & Bug Reports**: [GitHub Issues](https://github.com/MindSwaze/promptguide/issues)
+- **Issues & Bug Reports**: [GitHub Issues](https://github.com/Made4Uo/promptguide/issues)
 - **Feature Requests**: Use GitHub Issues with the "enhancement" label
 - **General Questions**: Check existing issues or create a new discussion
 - **Security Concerns**: Email security issues privately to maintain user safety
